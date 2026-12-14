@@ -931,7 +931,7 @@ function corpoAnatomico(p,foco){
 function manequimSVG(padraoId,grande){
   const p=PADROES[padraoId]||PADROES["agachar"];
   const ext=matchMedia("(prefers-reduced-motion: reduce)").matches?"png":"gif";
-  return `<span class="manequim-wrap"><img class="manequim3d" width="320" height="240" src="../assets/gif3d/${esc(padraoId)}.${ext}" alt="Manequim 3D animado: ${esc(p.rotulo)}" loading="lazy" onerror="this.remove()">`+
+  return `<span class="manequim-wrap"><img class="manequim3d" width="320" height="240" src="assets/gif3d/${esc(padraoId)}.${ext}" alt="Manequim 3D animado: ${esc(p.rotulo)}" loading="lazy" onerror="this.remove()">`+
   `<svg viewBox="0 0 200 152" role="img" aria-label="Manequim anatômico animado: ${esc(p.rotulo)}" data-padrao="${esc(padraoId)}">
   <rect width="200" height="152" fill="#f4f1ea"/>
   ${Array.from({length:9},(_,i)=>`<line x1="${20*(i+1)}" y1="0" x2="${20*(i+1)}" y2="152" stroke="#e3ddd0" stroke-width="1"/>`).join("")}
@@ -1107,7 +1107,7 @@ function abreDetalhe(id){
     <div class="row" style="margin-top:14px">
       <button class="btn ${dentro?"no-treino":"primary"}" data-add="${e.id}">${dentro?"Já está no treino "+estado.slot:"+ Adicionar ao treino "+estado.slot}</button>
       <button class="btn ghost" data-trocar="${e.id}">Trocar por parecido</button>
-      <a class="btn ghost" style="text-align:center;text-decoration:none" href="../assets/gif3d/${e.padrao}.gif" download>Baixar GIF do movimento</a>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" href="assets/gif3d/${e.padrao}.gif" download>Baixar GIF do movimento</a>
     </div>`;
   const dlg=$("#dlgEx"); if(!dlg.open)dlg.showModal();
   ativaManequins($("#dlgConteudo"));

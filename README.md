@@ -15,8 +15,10 @@ sem conta, sem servidor e sem dependências. Dados ficam no aparelho
 
 ## Uso
 Abra `index.html` no navegador. Para os GIFs 3D, mantenha a pasta
-`assets/gif3d/` ao lado do arquivo (não incluída neste repo pelo tamanho;
-o app funciona completo sem ela).
+`assets/gif3d/` ao lado do arquivo (47 GIFs + 47 posters, ~12,5 MB;
+binários sobem pelo git do notebook — o conector usado aqui só aceita
+texto UTF-8 e rejeitou GIF em teste em 14/12/2026; sem a pasta, o app
+funciona completo com manequim 2D).
 
 ## Estado
 Projeto novo (2026), mantido ativamente, ainda sem adoção mensurável.
