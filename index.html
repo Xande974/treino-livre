@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Treino Livre</title>
+<meta name="theme-color" content="#0b0d0c">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="App pessoal de treino do Alexandre: biblioteca com manequim animado mostrando a execução, treinos A/B/C, sessão guiada série a série, timer e progressão. Sem conta, tudo neste aparelho.">
 <style>
-/* Treino Livre v4 · grafite + verde vivo · densidade de app profissional
+/* Treino Livre v6 · grafite + verde vivo · densidade de app profissional
    Hallmark: tokens únicos, sem gradiente decorativo, foco visível, reduced-motion.
    design-taste: a coisa real (manequim/treino do dia) é o herói, não enfeite.
    review-animations: só transform/opacity, 150-250ms, sem bounce. */
@@ -15,7 +17,7 @@
 --amb:#ffb224;--amb-d:#241600;--bad:#fb7185;--ok:#2ee06f;--ok-d:#04150a;--volt:#2ee06f;--volt-d:#04150a;
 --campo:#101312;--selo:#12291a;--texto2:#d7ded7;--nav:rgba(13,16,14,.94);--backdrop:rgba(0,0,0,.72);
 --dlg-txt:#e6ece6;--tag-amb-bg:#2e2106;--toast-bg:#0e2a17;--toast-txt:#d9ffe6;--fase-bg:rgba(8,12,9,.86);
---stage:#f4f1ea;--print-bg:#fff;--print-txt:#141716;--print-line:#bbb;--print-mut:#555;
+--stage:#e8e6e1;--neutro:#93a69a;--heat1:#14532d;--heat2:#1d7a43;--heat3:#25b558;--sombra:rgba(0,0,0,.5);--brilho:rgba(46,224,111,.28);--print-bg:#fff;--print-txt:#141716;--print-line:#bbb;--print-mut:#555;
 --r:16px;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
 --ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}html{overflow-x:clip;scroll-behavior:smooth}
@@ -33,13 +35,13 @@ border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;font-variant
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--verde);flex:none}
 .pill small{color:var(--mut);font-weight:600}
 main{max-width:1180px;margin:auto;padding:12px 16px 36px}
-.view{display:none}.view.on{display:block;animation:entra .22s var(--ease)}
+.view{display:none}.view.on{display:block}
 @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 h2{margin:0;font-size:17px;letter-spacing:-.015em}h3{margin:0 0 8px;font-size:14.5px}
 .hint{color:var(--mut);font-size:13px;line-height:1.55;margin:6px 0 0}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .card-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
-.card-cab .ver{color:var(--verde);font-size:12.5px;font-weight:700;background:none;border:0;padding:2px;cursor:pointer}
+.card-cab .ver{color:var(--verde);font-size:13px;font-weight:700;background:none;border:0;padding:10px 6px;cursor:pointer;min-height:44px}
 .grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:920px){.grid2{grid-template-columns:minmax(0,1fr)}}
 aside{display:grid;gap:14px;align-content:start}
@@ -49,7 +51,7 @@ aside{display:grid;gap:14px;align-content:start}
 .coluna{display:grid;gap:14px;align-content:start;min-width:0}
 .semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .dia{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 2px 8px;text-align:center}
-.dia small{display:block;color:var(--mut2);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.dia small{display:block;color:var(--mut);font-size:11px;font-weight:700}
 .dia b{display:block;font-size:16px;margin:2px 0 5px;font-variant-numeric:tabular-nums}
 .dia .ponto{width:7px;height:7px;border-radius:50%;background:var(--panel3);margin:auto}
 .dia.feito .ponto{background:var(--verde)}
@@ -58,7 +60,7 @@ aside{display:grid;gap:14px;align-content:start}
 .resumo-semana{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:12.5px}
 .resumo-semana b{color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums}
 .hoje-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-.hoje-cab .rotulo{color:var(--verde);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.hoje-cab .rotulo{color:var(--mut);font-size:12.5px;font-weight:700}
 .hoje-cab h2{font-size:21px;margin-top:3px}
 .hoje-lista{display:grid;gap:0;margin-top:8px}
 .hoje-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
@@ -68,13 +70,13 @@ aside{display:grid;gap:14px;align-content:start}
 .hoje-item .meta{font-size:12px}
 .hoje-item .alvo{margin-left:auto;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hoje-item .alvo small{display:block;color:var(--mut);font-weight:600;font-size:11px}
-.progressao{background:var(--selo);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-top:12px;
+.progressao{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:12px;
 font-size:13px;line-height:1.55;color:var(--texto2)}
 .progressao b{color:var(--verde)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 @media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
 .stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.stat b{font-size:22px;color:var(--verde);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat b{font-size:22px;color:var(--txt);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .stat small{display:block;color:var(--mut);margin-top:2px;font-size:12px;line-height:1.35}
 .peso-grande{font-size:30px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .peso-grande small{font-size:14px;color:var(--mut);font-weight:700}
@@ -83,14 +85,15 @@ font-size:13px;line-height:1.55;color:var(--texto2)}
 .bal-linha{display:grid;grid-template-columns:60px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
 .bal-linha .nome{color:var(--texto2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bal-trilho{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden}
-.bal-trilho i{display:block;height:100%;background:var(--verde);border-radius:99px;transform-origin:left;transition:transform .4s var(--ease)}
+.bal-trilho i{display:block;height:100%;background:var(--neutro);border-radius:99px;transform-origin:left;transition:transform .25s var(--ease)}
 .bal-linha .pct{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700}
 .bal-linha.fraco .bal-trilho i{background:var(--amb)}
 /* CONTROLES */
 input,select,button,textarea{font:inherit;border-radius:11px;border:1px solid var(--line);
 background:var(--campo);color:var(--txt);padding:10px 12px;min-width:0}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);outline-offset:1px;border-color:transparent}
-button{cursor:pointer;transition:transform .15s var(--ease),background-color .15s,border-color .15s,color .15s}
+button{cursor:pointer;min-height:44px;transition:transform .15s var(--ease),background-color .15s,border-color .15s,color .15s}
+input,select{min-height:44px}
 button:active{transform:scale(.98)}
 button:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
 button:disabled{opacity:.4;cursor:not-allowed}
@@ -101,15 +104,15 @@ button:disabled{opacity:.4;cursor:not-allowed}
 .btn.ghost{background:var(--panel2)}.btn.danger{color:var(--bad)}
 .btn.no-treino{background:transparent;border:1px solid var(--verde);color:var(--verde)}
 .btn.grande{padding:14px;font-size:15px;border-radius:13px;width:100%}
-.mini{padding:7px 11px;font-size:12.5px;border-radius:9px;background:var(--panel2);font-weight:600}
+.mini{padding:10px 12px;min-height:44px;font-size:12.5px;border-radius:9px;background:var(--panel2);font-weight:600}
 .chips,#slots{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
-.chip{padding:8px 16px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:13px}
+.chip{padding:10px 16px;min-height:44px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:13px}
 .chip[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);font-weight:900;border-color:var(--verde)}
 /* BIBLIOTECA */
 .controls{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 140px;gap:8px;margin:12px 0}
 @media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.controls input[type=search]{grid-column:1/-1}}
 .mapa{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
-.mapa button{padding:7px 13px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:12.5px}
+.mapa button{padding:10px 14px;min-height:44px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:12.5px}
 .mapa button[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);border-color:var(--verde)}
 .resultado{color:var(--mut);font-size:12.5px;margin:8px 0 10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr));gap:11px}
@@ -121,12 +124,12 @@ transition:border-color .15s,transform .18s var(--ease)}
 .manequim-wrap{display:block;position:relative}
 .manequim-wrap img.manequim3d{display:block;width:100%;height:auto;border-radius:10px}
 .manequim-wrap:has(>img.manequim3d)>svg{display:none}
-.stage .fase{position:absolute;left:8px;bottom:8px;background:var(--fase-bg);color:var(--verde);
+.stage .fase{position:absolute;left:8px;bottom:8px;background:var(--fase-bg);color:var(--txt);
 font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
-.badge{align-self:flex-start;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--selo);color:var(--verde);letter-spacing:.02em}
+.badge{align-self:flex-start;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel3);color:var(--texto2)}
 .ex h3{margin:0;font-size:15px;line-height:1.25}.meta{color:var(--mut);font-size:12.5px}
 .dica{color:var(--texto2);font-size:12.5px;line-height:1.5;flex:1;margin:0}
-.fav{flex:none!important;width:44px;font-size:18px;color:var(--mut);background:var(--panel2)}
+.fav{flex:none!important;width:44px;min-height:44px;font-size:18px;color:var(--mut);background:var(--panel2)}
 .fav.on{color:var(--amb);border-color:var(--amb)}
 .empty{color:var(--mut);padding:24px;text-align:center;border:1px dashed var(--line2);border-radius:14px;line-height:1.55;font-size:13.5px}
 /* TREINO / ITENS */
@@ -137,16 +140,16 @@ font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
 .item .mini-stage svg{display:block;width:100%;height:auto}
 .item h4{margin:0;font-size:15px;line-height:1.3}
 .fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
-.fields label{font-size:11px;color:var(--mut);display:grid;gap:4px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fields label{font-size:12px;color:var(--mut);display:grid;gap:4px;font-weight:700}
 .fields input{padding:9px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
 .acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .acoes .mini{flex:1;white-space:nowrap}
 /* TIMER */
 .timer{font-size:56px;font-weight:900;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;padding:6px 0 2px}
 .bar{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden;margin:10px 0}
-.bar i{display:block;height:100%;background:var(--verde);width:0;transition:width .2s linear}
+.bar i{display:block;height:100%;background:var(--verde);transform-origin:left;transform:scaleX(0)}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
-.presets button{padding:9px 4px;font-weight:800;font-size:13px;background:var(--panel2)}
+.presets button{padding:10px 4px;min-height:44px;font-weight:800;font-size:13px;background:var(--panel2)}
 .presets button[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);border-color:var(--verde)}
 /* SESSÃO */
 #cardSessao{border-color:var(--line2);padding:18px}
@@ -156,8 +159,8 @@ font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
 #cardSessao .stage{max-width:520px;margin:10px 0}
 .serie{display:grid;grid-template-columns:64px 1fr 1fr 52px;gap:8px;align-items:end;margin:8px 0;
 background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:10px}
-.serie label{font-size:10.5px;color:var(--mut);display:grid;gap:4px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
-.serie input{padding:10px;width:100%;text-align:center;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.serie label{font-size:12px;color:var(--mut);display:grid;gap:4px;font-weight:700}
+.serie input{padding:10px;width:100%;text-align:center;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums;min-height:46px}
 .serie .num{font-weight:900;color:var(--verde);padding-bottom:12px;font-size:13px}
 .serie .check{height:46px;font-size:19px;font-weight:900;border-radius:12px;background:var(--panel3)}
 .serie.feita{border-color:var(--verde2)}
@@ -167,29 +170,29 @@ background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding
 .heatmap-wrap{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
 .heatmap{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;width:100%;min-width:620px}
 .heatmap i{width:100%;height:12px;border-radius:3px;background:var(--panel3)}
-.heatmap i.n1{background:#14532d}.heatmap i.n2{background:#1d7a43}.heatmap i.n3{background:#25b558}.heatmap i.n4{background:var(--verde)}
+.heatmap i.n1{background:var(--heat1)}.heatmap i.n2{background:var(--heat2)}.heatmap i.n3{background:var(--heat3)}.heatmap i.n4{background:var(--verde)}
 .heat-legenda{display:flex;align-items:center;gap:5px;color:var(--mut2);font-size:11px;margin-top:9px}
 .heat-legenda i{width:11px;height:11px;border-radius:3px;background:var(--panel3);display:inline-block}
-.heat-legenda i.n1{background:#14532d}.heat-legenda i.n2{background:#1d7a43}.heat-legenda i.n3{background:#25b558}.heat-legenda i.n4{background:var(--verde)}
+.heat-legenda i.n1{background:var(--heat1)}.heat-legenda i.n2{background:var(--heat2)}.heat-legenda i.n3{background:var(--heat3)}.heat-legenda i.n4{background:var(--verde)}
 .chart{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:12px}
 .chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;height:100%;justify-content:flex-end}
-.chart .barra{width:100%;max-width:44px;background:var(--verde);border-radius:7px 7px 0 0;min-height:4px}
+.chart .barra{width:100%;max-width:44px;background:var(--neutro);border-radius:7px 7px 0 0;min-height:4px}
 .chart small{color:var(--mut);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .hist li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.55;font-size:13.5px}
-.hist b{color:var(--verde)}
+.hist b{color:var(--txt)}
 .pr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
 .pr:last-child{border-bottom:0}.pr b{color:var(--amb);white-space:nowrap;font-variant-numeric:tabular-nums}
 /* NAV INFERIOR */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);backdrop-filter:blur(14px);
 border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:end;
 padding:6px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
-nav.tabs button{background:none;border:0;color:var(--mut);font-size:11px;font-weight:700;padding:7px 2px 3px;
+nav.tabs button{background:none;border:0;color:var(--mut);font-size:11.5px;font-weight:700;padding:7px 2px 3px;min-height:52px;
 display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
 nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav.tabs button[aria-pressed="true"]{color:var(--verde)}
 nav.tabs .centro{width:54px;height:54px;margin:-22px auto 0;border-radius:50%;background:var(--verde);color:var(--verde-d);
-display:grid;place-items:center;box-shadow:0 8px 22px rgba(46,224,111,.28);border:4px solid var(--bg);padding:0}
+display:grid;place-items:center;box-shadow:0 8px 22px var(--brilho);border:4px solid var(--bg);padding:0}
 nav.tabs .centro svg{width:26px;height:26px;stroke:var(--verde-d);stroke-width:2.6}
 /* DIALOG / TOAST */
 dialog#dlgEx{border:1px solid var(--line2);background:var(--panel);color:var(--txt);border-radius:18px;
@@ -199,12 +202,12 @@ dialog#dlgEx::backdrop{background:var(--backdrop)}
 .dlg .stage{max-width:540px;margin:12px auto}
 .dlg ol,.dlg ul{line-height:1.65;color:var(--dlg-txt);padding-left:22px;font-size:14px}
 .dlg h3{margin-top:16px}
-.tag{display:inline-block;background:var(--selo);color:var(--verde);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
+.tag{display:inline-block;background:var(--panel3);color:var(--texto2);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
 .tag.amb{background:var(--tag-amb-bg);color:var(--amb)}
 a.btn{display:grid;place-items:center}
-.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(calc(100% + 44px));visibility:hidden;
-background:var(--toast-bg);border:1px solid var(--verde2);color:var(--toast-txt);padding:12px 18px;border-radius:12px;
-transition:transform .25s var(--ease),visibility .25s;z-index:40;max-width:92vw;text-align:center;pointer-events:none;font-size:13.5px}
+.toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%) translateY(calc(-100% - 24px));visibility:hidden;
+background:var(--toast-bg);border:1px solid var(--verde2);color:var(--toast-txt);padding:11px 16px;border-radius:12px;
+transition:transform .22s var(--ease),visibility .22s;z-index:60;max-width:min(92vw,480px);text-align:center;pointer-events:none;font-size:13.5px;box-shadow:0 10px 30px var(--sombra)}
 .toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
 footer{max-width:1180px;margin:auto;padding:0 16px 28px;color:var(--mut2);font-size:12px;line-height:1.6}
 @media(max-width:560px){main{padding:10px 12px 32px}header.topbar{padding:14px 12px 2px}
@@ -219,10 +222,58 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
 .boneco{flex:none;width:104px}.boneco svg{width:100%;height:auto;display:block}
 .boneco figcaption{text-align:center;color:var(--mut2);font-size:10.5px;margin-top:2px}
 @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:9px}.ex{padding:9px}.ex h3{font-size:13.5px}
-.ex .dica{display:none}.ex .meta{font-size:11.5px}.ex .btn{font-size:12px;padding:9px 6px}.fav{width:38px}
+.ex .dica{display:none}.ex .meta{font-size:11.5px}.ex .btn{font-size:12.5px;padding:10px 6px;min-height:44px}.fav{width:44px}
 .stage .fase{font-size:9.5px;padding:2px 7px}.boneco{width:72px}}
 .coluna>*,.grid2>*,.home-grid>*,.card{min-width:0}
 .heatmap-wrap{max-width:100%}
+/* v6 P0/P1: descanso fixo, ações sem truncar, sessão compacta */
+#barraDescanso{position:fixed;left:50%;transform:translateX(-50%) translateY(16px);bottom:calc(86px + env(safe-area-inset-bottom));
+z-index:50;display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--verde2);border-radius:16px;
+padding:8px 10px;box-shadow:0 14px 36px var(--sombra);opacity:0;visibility:hidden;transition:transform .22s var(--ease),opacity .22s,visibility .22s;max-width:96vw}
+#barraDescanso.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible}
+#barraDescanso .tempo{font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;padding:0 4px;min-width:74px;text-align:center}
+#barraDescanso .rotulo-desc{font-size:11.5px;color:var(--mut);font-weight:700;line-height:1.2}
+#barraDescanso button{min-height:44px;padding:9px 13px;font-weight:800}
+body.com-descanso{padding-bottom:calc(168px + env(safe-area-inset-bottom))}
+.acoes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.acoes .mini{white-space:normal;padding:10px 6px}
+.ordem{display:flex;flex-direction:column;gap:6px;flex:none}
+.ordem button{width:44px;height:44px;padding:0;font-size:16px;font-weight:900;background:var(--panel);border-radius:10px}
+.serie-cab{display:grid;grid-template-columns:56px 64px 1fr 1fr 52px;gap:8px;padding:2px 10px 0;color:var(--mut);font-size:12px;font-weight:700}
+.serie{grid-template-columns:56px 64px 1fr 1fr 52px;align-items:center}
+.serie .ultima{color:var(--mut);font-size:12.5px;font-variant-numeric:tabular-nums;line-height:1.3}
+.serie .num{padding-bottom:0}
+#cardSessao .stage{max-width:420px}
+.controls-biblio{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:12px 0 4px}
+.filtros-extra{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 2px}
+.filtros-extra[hidden]{display:none}
+@media(max-width:560px){
+.serie-cab{grid-template-columns:46px 54px 1fr 1fr 48px;padding:2px 9px 0}
+.serie{grid-template-columns:46px 54px 1fr 1fr 48px}
+#cardSessao .stage{max-width:300px;margin-left:auto;margin-right:auto}
+#barraDescanso{gap:6px;padding:8px}
+#barraDescanso .tempo{font-size:23px;min-width:64px}
+#barraDescanso .rotulo-desc{display:none}
+#barraDescanso button{padding:9px 10px}
+}
+@media (prefers-reduced-motion:reduce){#barraDescanso{transition:none}}
+/* v6b: barra de descanso/toast não cobrem conteúdo; nada truncado */
+html{scroll-padding-top:calc(84px + env(safe-area-inset-top));scroll-padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(108px + env(safe-area-inset-bottom));transition:padding-top .22s var(--ease)}
+body.com-descanso{padding-bottom:calc(188px + env(safe-area-inset-bottom))}
+body.com-toast{padding-top:var(--toast-espaco,68px)}
+.toast{max-width:min(calc(100vw - 24px),480px)}
+.serie,.item,.card,.ex,.hoje-item,button,input,select{scroll-margin-top:calc(84px + env(safe-area-inset-top));scroll-margin-bottom:calc(96px + env(safe-area-inset-bottom))}
+body.com-descanso .serie,body.com-descanso .item,body.com-descanso .card,body.com-descanso button,body.com-descanso input,body.com-descanso select{scroll-margin-bottom:calc(164px + env(safe-area-inset-bottom))}
+.hoje-item>div{min-width:0;flex:1}
+.hoje-item h4{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25;overflow-wrap:break-word}
+.bal-linha .nome{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.25}
+.pr>span{min-width:0;overflow-wrap:break-word}
+.stage .fase{max-width:calc(100% - 16px);white-space:normal;line-height:1.3;border-radius:10px}
+.dlg .stage{max-width:440px}
+@media(max-width:560px){.ex .row{align-items:stretch}.ex .row .btn{font-size:12px;padding:10px 4px;line-height:1.2}.fav{height:auto}}
+@media print{body{padding-top:0!important}}
+@media (prefers-reduced-motion:reduce){body{transition:none}}
 
 </style>
 </head>
@@ -238,7 +289,7 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
     <div class="home-grid">
       <div class="coluna">
         <section class="card" aria-label="Sua semana">
-          <div class="card-cab"><h2>Sua semana</h2><button class="ver" data-ir="viewProgresso">Ver stats</button></div>
+          <div class="card-cab"><h2>Sua semana</h2><button class="ver" data-ir="viewProgresso">Ver progresso</button></div>
           <div class="semana" id="semana"></div>
           <div class="resumo-semana" id="resumoSemana"></div>
         </section>
@@ -250,7 +301,7 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
           <div class="progressao" id="hojeProgressao"></div>
           <button class="btn primary grande" id="btnHojeIniciar" style="margin-top:14px">Iniciar treino</button>
         </section>
-        <div class="stats">
+        <div class="stats" id="statsHome">
           <div class="stat"><b id="stEx">0</b><small>exercícios com execução animada</small></div>
           <div class="stat"><b id="stSemana">0</b><small>treinos nos últimos 7 dias</small></div>
           <div class="stat"><b id="stTreino">0</b><small>exercícios no treino atual</small></div>
@@ -260,15 +311,9 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
       <div class="coluna">
         <section class="card" aria-label="Peso corporal">
           <div class="card-cab"><h2>Peso corporal</h2><button class="ver" data-ir="viewProgresso">Registrar</button></div>
-          <div class="peso-grande" id="pesoAtual">—</div>
+          <div class="peso-grande" id="pesoAtual"><small>sem registro ainda</small></div>
           <div id="pesoDelta"></div>
           <div id="pesoSpark"></div>
-        </section>
-        <section class="card" aria-label="Equilíbrio muscular">
-          <div class="card-cab"><h2>Equilíbrio muscular</h2></div>
-          <div id="balanceHome"></div>
-          <p class="hint" id="balanceFonte"></p>
-          <p class="hint">Grupo em âmbar está recebendo menos séries que os outros: é ele que pede atenção no próximo treino.</p>
         </section>
       </div>
     </div>
@@ -286,7 +331,7 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
             <button class="chip" data-slot="B" aria-pressed="false">Treino B</button>
             <button class="chip" data-slot="C" aria-pressed="false">Treino C</button>
           </div>
-          <div class="row"><input id="nomeTreino" maxlength="80" placeholder="Nome do treino, ex.: Treino A · Peito e tríceps" aria-label="Nome do treino"></div>
+          <div class="row"><input id="nomeTreino" maxlength="80" placeholder="Nome do treino" aria-label="Nome do treino"></div>
           <div id="lista"></div>
           <div class="empty" id="listaVazia">Treino vazio. Vá na <b>Biblioteca</b> e toque em “+ Adicionar”, ou carregue um modelo pronto abaixo.</div>
           <div class="row botoes" style="margin-top:12px">
@@ -340,11 +385,12 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
   <section class="view" id="viewBiblioteca" aria-label="Biblioteca de exercícios">
     <section class="card">
       <h2>Biblioteca de exercícios</h2>
-      <p class="hint">O manequim de cada card já mostra o movimento em loop. <b>“Ver execução”</b> abre grande, com passo a passo, músculos, erros comuns e seu histórico naquele exercício. Estrela marca favorito.</p>
       <div class="mapa" id="mapa" role="group" aria-label="Buscar pelo músculo"></div>
-      <div class="controls">
-        <input id="busca" type="search" placeholder="Buscar… ex.: agachamento, rosca, costas" aria-label="Buscar exercício">
-        <select id="fGrupo" aria-label="Filtrar por grupo muscular"></select>
+      <div class="controls-biblio">
+        <input id="busca" type="search" placeholder="Buscar exercício…" aria-label="Buscar exercício">
+        <button class="btn ghost" id="btnFiltros" aria-expanded="false" aria-controls="filtrosExtra">Filtros</button>
+      </div>
+      <div class="filtros-extra" id="filtrosExtra" hidden>
         <select id="fEquip" aria-label="Filtrar por equipamento"></select>
         <select id="fNivel" aria-label="Filtrar por nível">
           <option value="">Todos os níveis</option><option>Iniciante</option><option>Intermediário</option><option>Avançado</option><option value="fav">Só favoritos</option>
@@ -369,7 +415,7 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
 
   <section class="view" id="viewProgresso" aria-label="Progresso">
     <div class="coluna" style="margin-bottom:14px">
-      <section class="card" aria-label="Constância no ano">
+      <section class="card" aria-label="Constância no ano" id="cardConstancia">
         <div class="card-cab"><h2>Constância</h2><span class="hint" style="margin:0" id="heatmapTotal"></span></div>
         <div class="heatmap-wrap"><div class="heatmap" id="heatmap"></div></div>
         <div class="heat-legenda">menos <i></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> mais volume no dia</div>
@@ -413,16 +459,22 @@ body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{bac
   </section>
 </main>
 
-<footer>Treino Livre v5 · app pessoal do Alexandre. Manequim 3D próprio (modelo MakeHuman/MPFB, assets CC0; poses, equipamento e GIFs nossos), textos e código próprios, nenhuma mídia de terceiros. Dicas genéricas de execução, não substitui profissional de educação física; dor não é meta. Dados neste navegador, sem conta e sem sincronizar: exporte o backup de vez em quando.</footer>
+<footer>Treino Livre v6 · app pessoal do Alexandre. Manequim 3D: modelo Superhero Male do Quaternius (CC0), poses, equipamento e GIFs nossos; textos e código próprios, nenhuma mídia de terceiros além do modelo CC0 creditado. Dicas genéricas de execução, não substitui profissional de educação física; dor não é meta. Dados neste navegador, sem conta e sem sincronizar: exporte o backup de vez em quando.</footer>
 
 <nav class="tabs" aria-label="Seções do app">
   <button data-view="viewHome" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</button>
   <button data-view="viewTreino" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Treino</button>
-  <button class="centro" id="btnCentro" aria-label="Iniciar treino agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="centro" id="btnCentro" aria-label="Iniciar treino agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/></svg></button>
   <button data-view="viewBiblioteca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Exercícios</button>
-  <button data-view="viewProgresso" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
+  <button data-view="viewProgresso" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Progresso</button>
 </nav>
 
+<div id="barraDescanso" role="timer" aria-label="Descanso em andamento">
+  <span class="rotulo-desc">Descanso</span><span class="tempo" id="descansoTempo">01:00</span>
+  <button class="btn ghost" id="btnDescansoMais" aria-label="Adicionar 15 segundos ao descanso">+15s</button>
+  <button class="btn ghost" id="btnDescansoPausa">Pausar</button>
+  <button class="btn primary" id="btnDescansoPular">Pular</button>
+</div>
 <dialog id="dlgEx" aria-label="Detalhe do exercício"><div class="dlg" id="dlgConteudo"></div></dialog>
 <div class="toast" id="toast" role="status"></div>
 <script>
@@ -742,7 +794,11 @@ const clampInt=(v,min,max,padrao)=>{const n=Math.round(Number(String(v).replace(
 const clampCarga=v=>{if(v===""||v===null||v===undefined)return "";const n=Number(String(v).replace(",","."));return Number.isFinite(n)&&n>=0?Math.min(1000,n):"";};
 const fmtData=iso=>{const d=new Date(iso);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
 let toastT=null;
-function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3400);}
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");
+  /* reserva espaço no topo: o toast nunca cobre título/conteúdo */
+  document.body.style.setProperty("--toast-espaco",(t.offsetHeight+20)+"px");
+  document.body.classList.add("com-toast");clearTimeout(toastT);
+  toastT=setTimeout(()=>{t.classList.remove("show");document.body.classList.remove("com-toast");},2200);}
 
 /* ---------- motor do manequim anatômico detalhado (v3, 100% próprio) ----------
    Figura desenhada por formas musculares afuniladas com sombreamento,
@@ -875,7 +931,7 @@ function corpoAnatomico(p,foco){
 function manequimSVG(padraoId,grande){
   const p=PADROES[padraoId]||PADROES["agachar"];
   const ext=matchMedia("(prefers-reduced-motion: reduce)").matches?"png":"gif";
-  return `<span class="manequim-wrap"><img class="manequim3d" src="../assets/gif3d/${esc(padraoId)}.${ext}" alt="Manequim 3D animado: ${esc(p.rotulo)}" loading="lazy" onerror="this.remove()">`+
+  return `<span class="manequim-wrap"><img class="manequim3d" width="320" height="240" src="../assets/gif3d/${esc(padraoId)}.${ext}" alt="Manequim 3D animado: ${esc(p.rotulo)}" loading="lazy" onerror="this.remove()">`+
   `<svg viewBox="0 0 200 152" role="img" aria-label="Manequim anatômico animado: ${esc(p.rotulo)}" data-padrao="${esc(padraoId)}">
   <rect width="200" height="152" fill="#f4f1ea"/>
   ${Array.from({length:9},(_,i)=>`<line x1="${20*(i+1)}" y1="0" x2="${20*(i+1)}" y2="152" stroke="#e3ddd0" stroke-width="1"/>`).join("")}
@@ -999,8 +1055,8 @@ function sugestaoProgressao(item){
 /* ---------- biblioteca ---------- */
 function grupos(){return[...new Set(catalogo().map(e=>e.grupo))];}
 function equipamentos(){return[...new Set(catalogo().map(e=>e.equip))].sort();}
+let grupoFiltro="";
 function montaFiltros(){
-  $("#fGrupo").innerHTML='<option value="">Todos os grupos</option>'+grupos().map(g=>`<option>${esc(g)}</option>`).join("");
   $("#fEquip").innerHTML='<option value="">Todo equipamento</option>'+equipamentos().map(g=>`<option>${esc(g)}</option>`).join("");
   $("#mapa").innerHTML='<button data-grupo="" aria-pressed="true">Corpo todo</button>'+grupos().map(g=>`<button data-grupo="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("");
   $("#novoGrupo").innerHTML=grupos().map(g=>`<option>${esc(g)}</option>`).join("");
@@ -1008,13 +1064,13 @@ function montaFiltros(){
   $("#novoPadrao").innerHTML=Object.entries(PADROES).map(([id,p])=>`<option value="${id}">${esc(p.rotulo)}</option>`).join("");
 }
 function renderBiblioteca(){
-  const q=norm($("#busca").value),g=$("#fGrupo").value,eq=$("#fEquip").value,nv=$("#fNivel").value;
+  const q=norm($("#busca").value),g=grupoFiltro,eq=$("#fEquip").value,nv=$("#fNivel").value;
   const noTreino=new Set(treinoAtual().itens.map(i=>i.id));
   const lista=catalogo().filter(e=>
     (!q||norm(e.nome+" "+e.grupo+" "+e.musculos).includes(q))&&
     (!g||e.grupo===g)&&(!eq||e.equip===eq)&&
     (!nv||(nv==="fav"?estado.favoritos.includes(e.id):e.nivel===nv)));
-  $("#resultado").textContent=lista.length+" exercício(s), manequim animado em cada um. Toque em Ver execução para o passo a passo.";
+  $("#resultado").textContent=lista.length+(lista.length===1?" exercício":" exercícios")+(g?" de "+g:"")+".";
   $("#vazio").hidden=lista.length>0;
   $("#grid").innerHTML=lista.map(e=>{
     const fav=estado.favoritos.includes(e.id),dentro=noTreino.has(e.id);
@@ -1022,7 +1078,7 @@ function renderBiblioteca(){
       <div class="stage">${manequimSVG(e.padrao)}<span class="fase">${esc(PADROES[e.padrao].rotulo)}</span></div>
       <span class="badge">${esc(e.grupo)}</span>
       <h3>${esc(e.nome)}</h3>
-      <div class="meta">${esc(e.equip)} · ${esc(e.nivel)} · padrão ${e.series}×${e.reps}</div>
+      <div class="meta">${esc(e.equip)} · ${esc(e.nivel)} · sugestão ${e.series}×${e.reps}</div>
       <p class="dica">${esc(e.dica)}</p>
       <div class="row">
         <button class="btn ghost" data-ver="${e.id}">Ver execução</button>
@@ -1040,9 +1096,9 @@ function abreDetalhe(id){
   $("#dlgConteudo").innerHTML=`
     <div class="sessao-cab"><h2 style="margin:0">${esc(e.nome)}</h2>
     <button class="btn ghost mini" id="dlgFechar">Fechar</button></div>
-    <div style="margin-top:8px"><span class="tag">${esc(e.grupo)}</span><span class="tag">${esc(e.equip)}</span><span class="tag amb">${esc(e.nivel)}</span><span class="tag">padrão ${e.series}×${e.reps}</span></div>
+    <div style="margin-top:8px"><span class="tag">${esc(e.grupo)}</span><span class="tag">${esc(e.equip)}</span><span class="tag amb">${esc(e.nivel)}</span><span class="tag">meta ${e.series}×${e.reps}</span></div>
     <div class="stage">${manequimSVG(e.padrao,true)}<span class="fase">${esc(p.rotulo)}, em loop</span></div>
-    <p class="hint" style="text-align:center">A sombra clara é a posição final do movimento. O músculo em vermelho é o principal trabalhado.</p>
+    <p class="hint" style="text-align:center">O músculo em vermelho é o principal trabalhado. O loop mostra a ida e a volta do movimento.</p>
     <h3>Músculos trabalhados</h3><p class="hint">${esc(e.musculos)}</p>
     <h3>Como executar</h3><ol>${p.passos.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
     <p class="hint"><b>Dica deste exercício:</b> ${esc(e.dica)}</p>
@@ -1073,6 +1129,10 @@ function renderTreino(){
         <button class="mini-stage" data-ver="${e.id}" aria-label="Ver execução de ${esc(e.nome)}">${manequimSVG(e.padrao)}</button>
         <div style="flex:1;min-width:0"><h4>${idx+1}. ${esc(e.nome)}</h4>
         <div class="meta">${esc(e.grupo)} · ${esc(e.equip)} · toque no manequim pra ver a execução</div></div>
+        <div class="ordem">
+          <button data-acao="subir" data-idx="${idx}" aria-label="Subir ${esc(e.nome)} na ordem">↑</button>
+          <button data-acao="descer" data-idx="${idx}" aria-label="Descer ${esc(e.nome)} na ordem">↓</button>
+        </div>
       </div>
       ${sug?`<p class="hint" style="margin:8px 0 0;color:var(--amb)">${esc(sug)}</p>`:""}
       <div class="fields">
@@ -1082,9 +1142,7 @@ function renderTreino(){
       </div>
       <div class="acoes">
         <button class="mini" data-acao="feito" data-idx="${idx}" aria-pressed="${i.feito}">${i.feito?"Feito ✓":"Marcar feito"}</button>
-        <button class="mini" data-acao="subir" data-idx="${idx}" aria-label="Subir ${esc(e.nome)}">↑ Subir</button>
-        <button class="mini" data-acao="descer" data-idx="${idx}" aria-label="Descer ${esc(e.nome)}">↓ Descer</button>
-        <button class="mini" data-ver="${e.id}">Execução</button>
+        <button class="mini" data-ver="${e.id}">Ver execução</button>
         <button class="mini" data-acao="remover" data-idx="${idx}" aria-label="Remover ${esc(e.nome)}">Remover</button>
       </div>
     </div>`;}).join("");
@@ -1160,6 +1218,7 @@ function renderSessao(){
   const d=s.dados[s.atual],e=d?exPorId(d.id):null;
   if(!e){finalizaSessao();return;}
   const p=PADROES[e.padrao],sug=sugestaoProgressao({id:e.id,series:d.alvoSeries,reps:d.alvoReps});
+  const ult=ultimoRegistroDoExercicio(e.id);
   card.innerHTML=`
     <div class="sessao-cab"><h2 style="margin:0">${esc(s.nome)}</h2>
       <span class="tag">${feitas}/${totalSeries} séries</span></div>
@@ -1169,13 +1228,18 @@ function renderSessao(){
     <div class="stage" style="max-width:480px">${manequimSVG(e.padrao,true)}<span class="fase">${esc(p.rotulo)}, em loop</span></div>
     <p class="hint"><b>${esc(e.musculos)}.</b> ${esc(p.passos[0])} ${esc(p.passos[1]||"")}</p>
     ${sug?`<p class="hint" style="color:var(--amb)">${esc(sug)}</p>`:""}
-    <div id="seriesSessao">${d.series.map((sr,k)=>`
+    <div class="serie-cab" aria-hidden="true"><span>Série</span><span>Última vez</span><span>Reps</span><span>Carga (kg)</span><span></span></div>
+    <div id="seriesSessao">${d.series.map((sr,k)=>{
+      const u=ult&&ult.series[k];
+      const ultTxt=u?u.reps+" reps"+(+u.carga?"<br>"+String(u.carga).replace(".",",")+" kg":""):"—";
+      return `
       <div class="serie${sr.feita?" feita":""}">
-        <span class="num">Série ${k+1}</span>
-        <label>Reps feitas<input type="number" min="0" max="500" inputmode="numeric" value="${sr.reps}" data-serie="${k}" data-campo-serie="reps" aria-label="Repetições da série ${k+1}"></label>
-        <label>Carga (kg)<input type="text" inputmode="decimal" value="${sr.carga}" placeholder="—" data-serie="${k}" data-campo-serie="carga" aria-label="Carga da série ${k+1}"></label>
+        <span class="num">${k+1}</span>
+        <span class="ultima">${ultTxt}</span>
+        <input type="number" min="0" max="500" inputmode="numeric" value="${sr.reps}" data-serie="${k}" data-campo-serie="reps" aria-label="Repetições da série ${k+1}">
+        <input type="text" inputmode="decimal" value="${sr.carga}" placeholder="60" data-serie="${k}" data-campo-serie="carga" aria-label="Carga em quilos da série ${k+1}">
         <button class="check" data-check="${k}" aria-pressed="${sr.feita}" aria-label="Marcar série ${k+1} como feita">${sr.feita?"✓":"○"}</button>
-      </div>`).join("")}</div>
+      </div>`;}).join("")}</div>
     <div class="row" style="margin-top:12px">
       <button class="btn ghost" id="sessaoAnterior" ${s.atual===0?"disabled":""}>Anterior</button>
       <button class="btn ghost" data-ver="${e.id}">Ver execução completa</button>
@@ -1192,7 +1256,18 @@ function renderSessao(){
     const sr=d.series[+b.dataset.check]; sr.feita=!sr.feita; salva(); renderSessao();
     if(sr.feita){const restam=d.series.some(x=>!x.feita);
       iniciaTimer(estado.descanso);
-      toast(restam?"Série feita. Descansa "+estado.descanso+"s que eu te aviso.":"Exercício fechado. Descansa e vai pro próximo.");}
+      toast(restam?"Série feita. Descansa "+estado.descanso+"s que eu te aviso.":"Exercício fechado. Descansa e vai pro próximo.");
+      /* rola pra nenhuma série ficar sob a barra fixa de descanso + nav,
+         sem esconder a série recém-feita atrás do toast */
+      const alvo=$("#sessaoProximo");
+      setTimeout(()=>{if(!alvo||!document.body.contains(alvo))return;
+        const barra=$("#barraDescanso").getBoundingClientRect();
+        let delta=alvo.getBoundingClientRect().bottom-(barra.top-12);
+        const feitaEl=card.querySelector(".serie.feita");
+        if(feitaEl){const teto=feitaEl.getBoundingClientRect().top-($("#toast").getBoundingClientRect().bottom+10);
+          delta=Math.min(delta,Math.max(0,teto));}
+        if(delta>4)window.scrollBy({top:delta,behavior:reduzMovimento?"auto":"smooth"});
+      },reduzMovimento?0:260);}
   }));
   const ant=$("#sessaoAnterior"); if(ant)ant.onclick=()=>{s.atual--;salva();renderSessao();};
   $("#sessaoProximo").onclick=()=>{
@@ -1263,7 +1338,12 @@ let timer={total:60,restante:60,fimEm:0,rodando:false,raf:0,audio:null};
 function fmtTempo(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
 function pintaTimer(){
   $("#timer").textContent=fmtTempo(timer.restante);
-  $("#timerBar").style.width=(timer.total?Math.max(0,Math.min(100,(1-timer.restante/timer.total)*100)):0)+"%";
+  $("#timerBar").style.transform="scaleX("+(timer.total?Math.max(0,Math.min(1,1-timer.restante/timer.total)):0)+")";
+  const emDescanso=timer.rodando||(timer.restante>0&&timer.restante<timer.total);
+  $("#barraDescanso").classList.toggle("on",emDescanso);
+  document.body.classList.toggle("com-descanso",emDescanso);
+  $("#descansoTempo").textContent=fmtTempo(timer.restante);
+  $("#btnDescansoPausa").textContent=timer.rodando?"Pausar":"Continuar";
   $("#btnTimer").textContent=timer.rodando?"Pausar":(timer.restante<timer.total&&timer.restante>0?"Continuar":"Iniciar");
   $$(".presets button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sec===timer.total)));
 }
@@ -1279,7 +1359,7 @@ function apita(){
   }catch(e){/* sem áudio: o flash e a vibração avisam */}
   if(navigator.vibrate)navigator.vibrate([180,90,180]);
   const el=$("#timer"); el.classList.add("fim");
-  document.body.animate([{backgroundColor:"#2a2f16"},{backgroundColor:"#131110"}],{duration:700,iterations:2});
+  if(!reduzMovimento)document.body.animate([{backgroundColor:"#2a2f16"},{backgroundColor:"#0b0d0c"}],{duration:700,iterations:2});
   setTimeout(()=>el.classList.remove("fim"),1600);
   toast("Descanso acabou. Próxima série.");
 }
@@ -1330,6 +1410,7 @@ function importaBackup(arquivo){
 
 /* ---------- eventos ---------- */
 function trocaView(id){
+  $("#toast").classList.remove("show");document.body.classList.remove("com-toast");clearTimeout(toastT);
   $$(".view").forEach(v=>v.classList.toggle("on",v.id===id));
   $$("nav.tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===id)));
   window.scrollTo({top:0,behavior:reduzMovimento?"auto":"smooth"});
@@ -1344,13 +1425,13 @@ document.addEventListener("click",ev=>{
     salva();renderBiblioteca();return;}
   const trocar=ev.target.closest("[data-trocar]");
   if(trocar){const e=exPorId(trocar.dataset.trocar);$("#dlgEx").close();trocaView("viewBiblioteca");
-    $("#fGrupo").value=e.grupo;$("#busca").value="";renderBiblioteca();
+    grupoFiltro=e.grupo;$("#busca").value="";renderBiblioteca();
     toast("Parecidos de "+e.grupo+": máquina ocupada, troca sem perder o treino.");return;}
   const modelo=ev.target.closest("[data-modelo]"); if(modelo){aplicaModelo(modelo.dataset.modelo);return;}
   const slot=ev.target.closest("#slots .chip");
   if(slot){estado.slot=slot.dataset.slot;salva();renderTreino();renderBiblioteca();return;}
   const grupo=ev.target.closest("#mapa button");
-  if(grupo){$("#fGrupo").value=grupo.dataset.grupo;renderBiblioteca();return;}
+  if(grupo){grupoFiltro=grupo.dataset.grupo;renderBiblioteca();return;}
   const acao=ev.target.closest("[data-acao]");
   if(acao){const idx=+acao.dataset.idx,itens=treinoAtual().itens,item=itens[idx];if(!item)return;
     if(acao.dataset.acao==="feito")item.feito=!item.feito;
@@ -1374,9 +1455,11 @@ document.addEventListener("input",ev=>{
   if(ev.target.id==="busca")renderBiblioteca();
 });
 document.addEventListener("change",ev=>{
-  if(["fGrupo","fEquip","fNivel"].includes(ev.target.id))renderBiblioteca();
+  if(["fEquip","fNivel"].includes(ev.target.id))renderBiblioteca();
   if(ev.target.id==="arquivoImportar"&&ev.target.files[0]){importaBackup(ev.target.files[0]);ev.target.value="";}
 });
+$("#btnFiltros").onclick=()=>{const ex=$("#filtrosExtra"),abrir=ex.hidden;ex.hidden=!abrir;
+  $("#btnFiltros").setAttribute("aria-expanded",String(abrir));};
 $("#btnIniciar").onclick=iniciaSessao;
 $("#btnRegistrar").onclick=registraRapido;
 $("#btnExportar").onclick=exportaBackup;
@@ -1394,6 +1477,10 @@ $("#btnTimer").onclick=()=>{
   else if(timer.restante>0&&timer.restante<timer.total){timer.fimEm=Date.now()+timer.restante*1000;timer.rodando=true;tickTimer();pintaTimer();}
   else iniciaTimer(timer.total);};
 $("#btnReset").onclick=()=>{timer.rodando=false;timer.restante=timer.total;cancelAnimationFrame(timer.raf);pintaTimer();};
+$("#btnDescansoPausa").onclick=()=>$("#btnTimer").click();
+$("#btnDescansoPular").onclick=()=>{timer.rodando=false;timer.restante=timer.total;cancelAnimationFrame(timer.raf);pintaTimer();};
+$("#btnDescansoMais").onclick=()=>{timer.total+=15;timer.restante+=15;
+  if(timer.rodando)timer.fimEm+=15000; pintaTimer();};
 $("#btnCustom").onclick=()=>{
   const v=Number($("#secCustom").value);
   if(!Number.isFinite(v)||v<5||v>900){toast("Descanso personalizado: entre 5 e 900 segundos.");return;}
@@ -1493,8 +1580,10 @@ function renderV4(){
     <small>${n}</small><b>${d.getDate()}</b><div class="ponto"></div></div>`;}).join("");
   const semanaN=estado.historico.filter(h=>new Date(h.data).getTime()>=Date.now()-7*864e5).length;
   const mesN=estado.historico.filter(h=>new Date(h.data).getTime()>=Date.now()-30*864e5).length;
-  $("#resumoSemana").innerHTML=`<span><b>${semanaN}</b> treinos em 7 dias</span>
-    <span><b>${mesN}</b> em 30 dias</span><span><b>${estado.historico.length}</b> no total</span>`;
+  $("#resumoSemana").innerHTML=estado.historico.length?`<span><b>${semanaN}</b> treinos em 7 dias</span>
+    <span><b>${mesN}</b> em 30 dias</span><span><b>${estado.historico.length}</b> no total</span>`
+    :'<span>Primeiro treino registrado acende a semana aqui.</span>';
+  $("#statsHome").style.display=estado.historico.length?"":"none";
   /* treino de hoje */
   const itens=treinoAtual().itens;
   $("#hojeNome").textContent=treinoAtual().nome||("Treino "+estado.slot);
@@ -1506,12 +1595,13 @@ function renderV4(){
     +(itens.length>7?`<p class="hint">+ ${itens.length-7} exercícios no treino ${estado.slot}.</p>`:"")
     :'<p class="hint" style="padding:10px 0">Treino vazio. Carregue o modelo A/B/C na aba Treino ou monte o seu na Biblioteca.</p>';
   const sug=itens.map(i=>sugestaoProgressao(i)).find(Boolean);
+  $("#hojeProgressao").style.display=itens.length?"":"none";
   $("#hojeProgressao").innerHTML=sug?`<b>Progressão de hoje:</b> ${esc(sug)}`
     :`<b>Progressão linear:</b> feche todas as séries com a carga atual e na próxima sessão o app sugere +2,5 kg ou +1 rep. Sem achismo: a sugestão nasce do seu último registro.`;
   $("#btnHojeIniciar").textContent=estado.sessao?"Continuar sessão em andamento":(itens.length?"Iniciar treino "+estado.slot:"Montar meu treino");
   /* peso */
   const p0=estado.pesos[0],p1=estado.pesos[1];
-  $("#pesoAtual").innerHTML=p0?`${String(p0.kg).replace(".",",")}<small> kg</small>`:'—<small> kg</small>';
+  $("#pesoAtual").innerHTML=p0?`${String(p0.kg).replace(".",",")}<small> kg</small>`:'<small>sem registro ainda</small>';
   $("#pesoDelta").innerHTML=p0&&p1?(()=>{const d=Math.round((p0.kg-p1.kg)*10)/10;
     return `<span class="delta ${d<=0?"bom":"ruim"}">${d>0?"+":""}${String(d).replace(".",",")} kg</span> <span class="hint" style="margin:0">desde ${fmtData(p1.data)}</span>`;})()
     :'<span class="hint" style="margin:0">registre em Progresso</span>';
@@ -1519,9 +1609,9 @@ function renderV4(){
   $("#pesoSparkStats").innerHTML=sparkPeso(120);
   /* balance + heatmap */
   const bal=balanceMuscular();
-  $("#balanceHome").innerHTML=bal.html;$("#balanceFonte").textContent=bal.fonte;
   $("#balanceStats").innerHTML=bal.html;$("#balanceFonteStats").textContent=bal.fonte;
   const hm=heatmapHTML();
+  $("#cardConstancia").style.display=hm.total?"":"none";
   $("#heatmap").innerHTML=hm.celulas;
   document.querySelectorAll(".heatmap-wrap").forEach(w=>w.scrollLeft=w.scrollWidth);
   $("#heatmapTotal").textContent=hm.total+(hm.total===1?" dia treinado":" dias treinados")+" no último ano";
