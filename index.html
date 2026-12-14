@@ -1,0 +1,1549 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Treino Livre</title>
+<meta name="description" content="App pessoal de treino do Alexandre: biblioteca com manequim animado mostrando a execução, treinos A/B/C, sessão guiada série a série, timer e progressão. Sem conta, tudo neste aparelho.">
+<style>
+/* Treino Livre v4 · grafite + verde vivo · densidade de app profissional
+   Hallmark: tokens únicos, sem gradiente decorativo, foco visível, reduced-motion.
+   design-taste: a coisa real (manequim/treino do dia) é o herói, não enfeite.
+   review-animations: só transform/opacity, 150-250ms, sem bounce. */
+:root{--bg:#0b0d0c;--panel:#141716;--panel2:#1a1e1c;--panel3:#202623;--line:#262c28;--line2:#333b35;
+--txt:#f2f5f1;--mut:#9aa79d;--mut2:#6f7d72;--verde:#2ee06f;--verde2:#1db954;--verde-d:#04150a;
+--amb:#ffb224;--amb-d:#241600;--bad:#fb7185;--ok:#2ee06f;--ok-d:#04150a;--volt:#2ee06f;--volt-d:#04150a;
+--campo:#101312;--selo:#12291a;--texto2:#d7ded7;--nav:rgba(13,16,14,.94);--backdrop:rgba(0,0,0,.72);
+--dlg-txt:#e6ece6;--tag-amb-bg:#2e2106;--toast-bg:#0e2a17;--toast-txt:#d9ffe6;--fase-bg:rgba(8,12,9,.86);
+--stage:#f4f1ea;--print-bg:#fff;--print-txt:#141716;--print-line:#bbb;--print-mut:#555;
+--r:16px;--font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}html{overflow-x:clip;scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);background:var(--bg);color:var(--txt);overflow-x:clip;
+padding-bottom:calc(84px + env(safe-area-inset-bottom));font-size:14.5px;-webkit-font-smoothing:antialiased}
+::selection{background:var(--verde);color:var(--verde-d)}
+header.topbar{max-width:1180px;margin:auto;padding:16px 16px 2px;display:flex;align-items:center;gap:12px}
+.mark{flex:none;width:40px;height:40px;border-radius:11px;background:var(--verde);display:grid;place-items:center;
+font-weight:900;font-size:16px;color:var(--verde-d);letter-spacing:-.02em}
+.topbar h1{margin:0;font-size:19px;letter-spacing:-.02em;line-height:1.1}
+.topbar h1 span{color:var(--verde)}
+.topbar .data{color:var(--mut);font-size:12.5px;margin-top:1px;}
+.pill{margin-left:auto;display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);
+border-radius:999px;padding:7px 13px;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--verde);flex:none}
+.pill small{color:var(--mut);font-weight:600}
+main{max-width:1180px;margin:auto;padding:12px 16px 36px}
+.view{display:none}.view.on{display:block;animation:entra .22s var(--ease)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h2{margin:0;font-size:17px;letter-spacing:-.015em}h3{margin:0 0 8px;font-size:14.5px}
+.hint{color:var(--mut);font-size:13px;line-height:1.55;margin:6px 0 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card-cab{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.card-cab .ver{color:var(--verde);font-size:12.5px;font-weight:700;background:none;border:0;padding:2px;cursor:pointer}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:920px){.grid2{grid-template-columns:minmax(0,1fr)}}
+aside{display:grid;gap:14px;align-content:start}
+/* HOME */
+.home-grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:920px){.home-grid{grid-template-columns:minmax(0,1fr)}}
+.coluna{display:grid;gap:14px;align-content:start;min-width:0}
+.semana{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dia{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 2px 8px;text-align:center}
+.dia small{display:block;color:var(--mut2);font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.dia b{display:block;font-size:16px;margin:2px 0 5px;font-variant-numeric:tabular-nums}
+.dia .ponto{width:7px;height:7px;border-radius:50%;background:var(--panel3);margin:auto}
+.dia.feito .ponto{background:var(--verde)}
+.dia.hoje{border-color:var(--verde);background:var(--selo)}
+.dia.hoje small{color:var(--verde)}
+.resumo-semana{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;color:var(--mut);font-size:12.5px}
+.resumo-semana b{color:var(--txt);font-size:15px;font-variant-numeric:tabular-nums}
+.hoje-cab{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.hoje-cab .rotulo{color:var(--verde);font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase}
+.hoje-cab h2{font-size:21px;margin-top:3px}
+.hoje-lista{display:grid;gap:0;margin-top:8px}
+.hoje-item{display:flex;align-items:center;gap:11px;padding:9px 0;border-top:1px solid var(--line);min-width:0}
+.hoje-item .mini-stage{flex:none;width:64px;border-radius:9px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--stage);cursor:pointer}
+.hoje-item .mini-stage svg{display:block;width:100%;height:auto}
+.hoje-item h4{margin:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hoje-item .meta{font-size:12px}
+.hoje-item .alvo{margin-left:auto;text-align:right;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hoje-item .alvo small{display:block;color:var(--mut);font-weight:600;font-size:11px}
+.progressao{background:var(--selo);border:1px solid var(--line2);border-radius:12px;padding:11px 13px;margin-top:12px;
+font-size:13px;line-height:1.55;color:var(--texto2)}
+.progressao b{color:var(--verde)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:640px){.stats{grid-template-columns:1fr 1fr}}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{font-size:22px;color:var(--verde);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stat small{display:block;color:var(--mut);margin-top:2px;font-size:12px;line-height:1.35}
+.peso-grande{font-size:30px;font-weight:900;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.peso-grande small{font-size:14px;color:var(--mut);font-weight:700}
+.delta{font-size:12.5px;font-weight:800}.delta.bom{color:var(--verde)}.delta.ruim{color:var(--amb)}
+.spark{width:100%;height:auto;display:block;margin-top:8px}
+.bal-linha{display:grid;grid-template-columns:60px minmax(0,1fr) 46px;gap:10px;align-items:center;padding:5px 0;font-size:12.5px}
+.bal-linha .nome{color:var(--texto2);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bal-trilho{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden}
+.bal-trilho i{display:block;height:100%;background:var(--verde);border-radius:99px;transform-origin:left;transition:transform .4s var(--ease)}
+.bal-linha .pct{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums;font-weight:700}
+.bal-linha.fraco .bal-trilho i{background:var(--amb)}
+/* CONTROLES */
+input,select,button,textarea{font:inherit;border-radius:11px;border:1px solid var(--line);
+background:var(--campo);color:var(--txt);padding:10px 12px;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--verde);outline-offset:1px;border-color:transparent}
+button{cursor:pointer;transition:transform .15s var(--ease),background-color .15s,border-color .15s,color .15s}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:2px solid var(--verde);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.btn{font-weight:700;font-size:13.5px}
+.btn.primary{background:var(--verde);color:var(--verde-d);border-color:var(--verde);font-weight:900}
+.btn.amb{background:var(--verde);color:var(--verde-d);border-color:var(--verde);font-weight:900}
+.btn.ghost{background:var(--panel2)}.btn.danger{color:var(--bad)}
+.btn.no-treino{background:transparent;border:1px solid var(--verde);color:var(--verde)}
+.btn.grande{padding:14px;font-size:15px;border-radius:13px;width:100%}
+.mini{padding:7px 11px;font-size:12.5px;border-radius:9px;background:var(--panel2);font-weight:600}
+.chips,#slots{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.chip{padding:8px 16px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:13px}
+.chip[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);font-weight:900;border-color:var(--verde)}
+/* BIBLIOTECA */
+.controls{display:grid;grid-template-columns:minmax(0,1fr) 150px 150px 140px;gap:8px;margin:12px 0}
+@media(max-width:760px){.controls{grid-template-columns:1fr 1fr}.controls input[type=search]{grid-column:1/-1}}
+.mapa{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 2px}
+.mapa button{padding:7px 13px;border-radius:999px;background:var(--panel2);font-weight:700;font-size:12.5px}
+.mapa button[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);border-color:var(--verde)}
+.resultado{color:var(--mut);font-size:12.5px;margin:8px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(232px,100%),1fr));gap:11px}
+.ex{background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:11px;display:flex;flex-direction:column;gap:7px;
+transition:border-color .15s,transform .18s var(--ease)}
+@media(hover:hover) and (pointer:fine){.ex:hover{border-color:var(--line2);transform:translateY(-2px)}}
+.stage{background:var(--stage);border-radius:11px;overflow:hidden;position:relative}
+.stage svg{display:block;width:100%;height:auto}
+.manequim-wrap{display:block;position:relative}
+.manequim-wrap img.manequim3d{display:block;width:100%;height:auto;border-radius:10px}
+.manequim-wrap:has(>img.manequim3d)>svg{display:none}
+.stage .fase{position:absolute;left:8px;bottom:8px;background:var(--fase-bg);color:var(--verde);
+font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px}
+.badge{align-self:flex-start;font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--selo);color:var(--verde);letter-spacing:.02em}
+.ex h3{margin:0;font-size:15px;line-height:1.25}.meta{color:var(--mut);font-size:12.5px}
+.dica{color:var(--texto2);font-size:12.5px;line-height:1.5;flex:1;margin:0}
+.fav{flex:none!important;width:44px;font-size:18px;color:var(--mut);background:var(--panel2)}
+.fav.on{color:var(--amb);border-color:var(--amb)}
+.empty{color:var(--mut);padding:24px;text-align:center;border:1px dashed var(--line2);border-radius:14px;line-height:1.55;font-size:13.5px}
+/* TREINO / ITENS */
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px;margin:10px 0}
+.item.done{border-color:var(--verde2)}
+.item .cab{display:flex;gap:11px;align-items:center}
+.item .mini-stage{flex:none;width:84px;border-radius:10px;overflow:hidden;border:1px solid var(--line);padding:0;background:var(--stage);cursor:pointer}
+.item .mini-stage svg{display:block;width:100%;height:auto}
+.item h4{margin:0;font-size:15px;line-height:1.3}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.fields label{font-size:11px;color:var(--mut);display:grid;gap:4px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.fields input{padding:9px;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.acoes{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.acoes .mini{flex:1;white-space:nowrap}
+/* TIMER */
+.timer{font-size:56px;font-weight:900;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1;padding:6px 0 2px}
+.bar{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:var(--verde);width:0;transition:width .2s linear}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.presets button{padding:9px 4px;font-weight:800;font-size:13px;background:var(--panel2)}
+.presets button[aria-pressed="true"]{background:var(--verde);color:var(--verde-d);border-color:var(--verde)}
+/* SESSÃO */
+#cardSessao{border-color:var(--line2);padding:18px}
+.sessao-cab{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{height:8px;background:var(--panel3);border-radius:99px;overflow:hidden;margin:11px 0}
+.prog i{display:block;height:100%;background:var(--verde);transform-origin:left;transition:transform .3s var(--ease)}
+#cardSessao .stage{max-width:520px;margin:10px 0}
+.serie{display:grid;grid-template-columns:64px 1fr 1fr 52px;gap:8px;align-items:end;margin:8px 0;
+background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:10px}
+.serie label{font-size:10.5px;color:var(--mut);display:grid;gap:4px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}
+.serie input{padding:10px;width:100%;text-align:center;font-weight:900;font-size:16px;font-variant-numeric:tabular-nums}
+.serie .num{font-weight:900;color:var(--verde);padding-bottom:12px;font-size:13px}
+.serie .check{height:46px;font-size:19px;font-weight:900;border-radius:12px;background:var(--panel3)}
+.serie.feita{border-color:var(--verde2)}
+.serie.feita .check{background:var(--verde);color:var(--verde-d);border-color:var(--verde)}
+.serie.feita input{border-color:var(--verde2)}
+/* STATS */
+.heatmap-wrap{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.heatmap{display:grid;grid-template-rows:repeat(7,12px);grid-auto-flow:column;grid-auto-columns:1fr;gap:3px;width:100%;min-width:620px}
+.heatmap i{width:100%;height:12px;border-radius:3px;background:var(--panel3)}
+.heatmap i.n1{background:#14532d}.heatmap i.n2{background:#1d7a43}.heatmap i.n3{background:#25b558}.heatmap i.n4{background:var(--verde)}
+.heat-legenda{display:flex;align-items:center;gap:5px;color:var(--mut2);font-size:11px;margin-top:9px}
+.heat-legenda i{width:11px;height:11px;border-radius:3px;background:var(--panel3);display:inline-block}
+.heat-legenda i.n1{background:#14532d}.heat-legenda i.n2{background:#1d7a43}.heat-legenda i.n3{background:#25b558}.heat-legenda i.n4{background:var(--verde)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:140px;padding-top:12px}
+.chart .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0;height:100%;justify-content:flex-end}
+.chart .barra{width:100%;max-width:44px;background:var(--verde);border-radius:7px 7px 0 0;min-height:4px}
+.chart small{color:var(--mut);font-size:11px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.hist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.hist li{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 13px;line-height:1.55;font-size:13.5px}
+.hist b{color:var(--verde)}
+.pr{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.pr:last-child{border-bottom:0}.pr b{color:var(--amb);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* NAV INFERIOR */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--nav);backdrop-filter:blur(14px);
+border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr 64px 1fr 1fr;align-items:end;
+padding:6px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom))}
+nav.tabs button{background:none;border:0;color:var(--mut);font-size:11px;font-weight:700;padding:7px 2px 3px;
+display:flex;flex-direction:column;align-items:center;gap:3px;border-radius:10px}
+nav.tabs button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav.tabs button[aria-pressed="true"]{color:var(--verde)}
+nav.tabs .centro{width:54px;height:54px;margin:-22px auto 0;border-radius:50%;background:var(--verde);color:var(--verde-d);
+display:grid;place-items:center;box-shadow:0 8px 22px rgba(46,224,111,.28);border:4px solid var(--bg);padding:0}
+nav.tabs .centro svg{width:26px;height:26px;stroke:var(--verde-d);stroke-width:2.6}
+/* DIALOG / TOAST */
+dialog#dlgEx{border:1px solid var(--line2);background:var(--panel);color:var(--txt);border-radius:18px;
+padding:0;width:min(640px,94vw);max-height:92vh}
+dialog#dlgEx::backdrop{background:var(--backdrop)}
+.dlg{padding:18px;overflow-y:auto;max-height:92vh}
+.dlg .stage{max-width:540px;margin:12px auto}
+.dlg ol,.dlg ul{line-height:1.65;color:var(--dlg-txt);padding-left:22px;font-size:14px}
+.dlg h3{margin-top:16px}
+.tag{display:inline-block;background:var(--selo);color:var(--verde);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
+.tag.amb{background:var(--tag-amb-bg);color:var(--amb)}
+a.btn{display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(calc(100% + 44px));visibility:hidden;
+background:var(--toast-bg);border:1px solid var(--verde2);color:var(--toast-txt);padding:12px 18px;border-radius:12px;
+transition:transform .25s var(--ease),visibility .25s;z-index:40;max-width:92vw;text-align:center;pointer-events:none;font-size:13.5px}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+footer{max-width:1180px;margin:auto;padding:0 16px 28px;color:var(--mut2);font-size:12px;line-height:1.6}
+@media(max-width:560px){main{padding:10px 12px 32px}header.topbar{padding:14px 12px 2px}
+.card{padding:14px}.timer{font-size:48px}.serie{grid-template-columns:52px 1fr 1fr 48px;padding:9px}
+.hoje-cab h2{font-size:19px}.pill small{display:none}}
+@media print{nav.tabs,#viewHome,#viewBiblioteca,#viewProgresso,#cardTimer,.botoes,#slots,.acoes,.toast,footer,header.topbar,#salvoEm,.mini-stage,#cardSessao,#cardUltimos{display:none!important}
+body{background:var(--print-bg);color:var(--print-txt);padding:0}.card,.item{background:var(--print-bg);border-color:var(--print-line);color:var(--print-txt)}
+.hint,.meta{color:var(--print-mut)}.item{break-inside:avoid}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}button,.ex,.toast,.prog i,.view.on,.bal-trilho i{transition:none;animation:none}}
+
+.bal-flex{display:flex;gap:14px;align-items:flex-start}.bal-flex .bal-barras{flex:1;min-width:0}
+.boneco{flex:none;width:104px}.boneco svg{width:100%;height:auto;display:block}
+.boneco figcaption{text-align:center;color:var(--mut2);font-size:10.5px;margin-top:2px}
+@media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:9px}.ex{padding:9px}.ex h3{font-size:13.5px}
+.ex .dica{display:none}.ex .meta{font-size:11.5px}.ex .btn{font-size:12px;padding:9px 6px}.fav{width:38px}
+.stage .fase{font-size:9.5px;padding:2px 7px}.boneco{width:72px}}
+.coluna>*,.grid2>*,.home-grid>*,.card{min-width:0}
+.heatmap-wrap{max-width:100%}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="mark" aria-hidden="true">TL</div>
+  <div><h1>Treino <span>Livre</span></h1><div class="data" id="topData"></div></div>
+  <div class="pill" id="topStreak" aria-label="Sequência de dias treinando"></div>
+</header>
+
+<main>
+  <section class="view on" id="viewHome" aria-label="Início">
+    <div class="home-grid">
+      <div class="coluna">
+        <section class="card" aria-label="Sua semana">
+          <div class="card-cab"><h2>Sua semana</h2><button class="ver" data-ir="viewProgresso">Ver stats</button></div>
+          <div class="semana" id="semana"></div>
+          <div class="resumo-semana" id="resumoSemana"></div>
+        </section>
+        <section class="card" aria-label="Treino de hoje">
+          <div class="hoje-cab"><div><div class="rotulo">Treino de hoje</div>
+            <h2 id="hojeNome">Treino A</h2><p class="hint" id="hojeMeta"></p></div>
+            <button class="ver" data-ir="viewTreino" style="color:var(--verde);background:none;border:0;font-weight:700;cursor:pointer">Editar</button></div>
+          <div class="hoje-lista" id="hojeLista"></div>
+          <div class="progressao" id="hojeProgressao"></div>
+          <button class="btn primary grande" id="btnHojeIniciar" style="margin-top:14px">Iniciar treino</button>
+        </section>
+        <div class="stats">
+          <div class="stat"><b id="stEx">0</b><small>exercícios com execução animada</small></div>
+          <div class="stat"><b id="stSemana">0</b><small>treinos nos últimos 7 dias</small></div>
+          <div class="stat"><b id="stTreino">0</b><small>exercícios no treino atual</small></div>
+          <div class="stat"><b id="stVol">0</b><small>reps planejadas no treino atual</small></div>
+        </div>
+      </div>
+      <div class="coluna">
+        <section class="card" aria-label="Peso corporal">
+          <div class="card-cab"><h2>Peso corporal</h2><button class="ver" data-ir="viewProgresso">Registrar</button></div>
+          <div class="peso-grande" id="pesoAtual">—</div>
+          <div id="pesoDelta"></div>
+          <div id="pesoSpark"></div>
+        </section>
+        <section class="card" aria-label="Equilíbrio muscular">
+          <div class="card-cab"><h2>Equilíbrio muscular</h2></div>
+          <div id="balanceHome"></div>
+          <p class="hint" id="balanceFonte"></p>
+          <p class="hint">Grupo em âmbar está recebendo menos séries que os outros: é ele que pede atenção no próximo treino.</p>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="viewTreino" aria-label="Seu treino">
+    <div class="grid2">
+      <div style="display:grid;gap:18px;min-width:0">
+        <section class="card" id="cardSessao" hidden aria-label="Sessão em andamento"></section>
+        <section class="card" aria-label="Montar treino">
+          <h2>Seu treino</h2>
+          <p class="hint">Três treinos salvos neste aparelho (A, B e C). Toque no manequim pra ver a execução grande, com passo a passo e erros comuns. Séries, reps e carga salvam sozinhos.</p>
+          <div id="slots" role="group" aria-label="Escolher treino A, B ou C">
+            <button class="chip" data-slot="A" aria-pressed="true">Treino A</button>
+            <button class="chip" data-slot="B" aria-pressed="false">Treino B</button>
+            <button class="chip" data-slot="C" aria-pressed="false">Treino C</button>
+          </div>
+          <div class="row"><input id="nomeTreino" maxlength="80" placeholder="Nome do treino, ex.: Treino A · Peito e tríceps" aria-label="Nome do treino"></div>
+          <div id="lista"></div>
+          <div class="empty" id="listaVazia">Treino vazio. Vá na <b>Biblioteca</b> e toque em “+ Adicionar”, ou carregue um modelo pronto abaixo.</div>
+          <div class="row botoes" style="margin-top:12px">
+            <button class="btn primary" id="btnIniciar">Iniciar treino guiado</button>
+            <button class="btn ghost" id="btnRegistrar">Registrar feito (rápido)</button>
+          </div>
+          <div class="row botoes" style="margin-top:8px">
+            <button class="btn ghost" data-modelo="iniciante">Modelo iniciante</button>
+            <button class="btn ghost" data-modelo="abc">Modelo A/B/C</button>
+            <button class="btn ghost" data-modelo="casa">Modelo em casa</button>
+          </div>
+          <div class="row botoes" style="margin-top:8px">
+            <button class="btn ghost" id="btnExportar">Exportar backup</button>
+            <button class="btn ghost" id="btnImportar">Importar backup</button>
+            <input type="file" id="arquivoImportar" accept=".json,application/json" hidden aria-label="Arquivo JSON de backup para importar">
+          </div>
+          <div class="row botoes" style="margin-top:8px">
+            <button class="btn ghost" id="btnImprimir">Imprimir / PDF</button>
+            <button class="btn ghost danger" id="btnLimpar">Limpar treino</button>
+          </div>
+          <p class="hint" id="salvoEm"></p>
+        </section>
+      </div>
+      <aside>
+        <section class="card" id="cardTimer" aria-label="Timer de descanso">
+          <h2>Timer de descanso</h2>
+          <div class="timer" id="timer" role="timer" aria-live="off" aria-label="Tempo restante de descanso">01:00</div>
+          <div class="bar" aria-hidden="true"><i id="timerBar"></i></div>
+          <div class="presets" style="margin:14px 0 8px" role="group" aria-label="Tempos prontos de descanso">
+            <button data-sec="30" aria-pressed="false">30s</button><button data-sec="60" aria-pressed="true">60s</button>
+            <button data-sec="90" aria-pressed="false">90s</button><button data-sec="120" aria-pressed="false">2 min</button>
+          </div>
+          <div class="row">
+            <input id="secCustom" type="number" min="5" max="900" step="1" inputmode="numeric" value="75" aria-label="Segundos personalizados, de 5 a 900">
+            <button class="btn" id="btnCustom">Usar segundos</button>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button class="btn primary" id="btnTimer">Iniciar</button>
+            <button class="btn ghost" id="btnReset">Zerar</button>
+          </div>
+          <p class="hint">Na sessão guiada, marcar a série feita já dispara o descanso. No fim apita, vibra e pisca a tela: academia barulhenta não te rouba o tempo.</p>
+        </section>
+        <section class="card" id="cardUltimos" aria-label="Últimos treinos">
+          <h2>Últimos treinos</h2>
+          <div id="ultimos"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+
+  <section class="view" id="viewBiblioteca" aria-label="Biblioteca de exercícios">
+    <section class="card">
+      <h2>Biblioteca de exercícios</h2>
+      <p class="hint">O manequim de cada card já mostra o movimento em loop. <b>“Ver execução”</b> abre grande, com passo a passo, músculos, erros comuns e seu histórico naquele exercício. Estrela marca favorito.</p>
+      <div class="mapa" id="mapa" role="group" aria-label="Buscar pelo músculo"></div>
+      <div class="controls">
+        <input id="busca" type="search" placeholder="Buscar… ex.: agachamento, rosca, costas" aria-label="Buscar exercício">
+        <select id="fGrupo" aria-label="Filtrar por grupo muscular"></select>
+        <select id="fEquip" aria-label="Filtrar por equipamento"></select>
+        <select id="fNivel" aria-label="Filtrar por nível">
+          <option value="">Todos os níveis</option><option>Iniciante</option><option>Intermediário</option><option>Avançado</option><option value="fav">Só favoritos</option>
+        </select>
+      </div>
+      <p class="resultado" id="resultado" role="status"></p>
+      <div class="grid" id="grid"></div>
+      <div class="empty" id="vazio" hidden>Nenhum exercício com esses filtros. Limpe a busca ou troque o grupo.</div>
+      <div style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px">
+        <h3>Criar exercício seu</h3>
+        <p class="hint">Não achou o seu? Crie com nome, grupo e o padrão de movimento mais parecido, o manequim anima pelo padrão escolhido e ele entra na biblioteca pra sempre neste aparelho.</p>
+        <div class="controls">
+          <input id="novoNome" maxlength="60" placeholder="Nome do exercício" aria-label="Nome do exercício novo">
+          <select id="novoGrupo" aria-label="Grupo do exercício novo"></select>
+          <select id="novoEquip" aria-label="Equipamento do exercício novo"></select>
+          <select id="novoPadrao" aria-label="Padrão de movimento do manequim"></select>
+        </div>
+        <button class="btn primary" id="btnNovoEx" style="width:100%">Criar exercício</button>
+      </div>
+    </section>
+  </section>
+
+  <section class="view" id="viewProgresso" aria-label="Progresso">
+    <div class="coluna" style="margin-bottom:14px">
+      <section class="card" aria-label="Constância no ano">
+        <div class="card-cab"><h2>Constância</h2><span class="hint" style="margin:0" id="heatmapTotal"></span></div>
+        <div class="heatmap-wrap"><div class="heatmap" id="heatmap"></div></div>
+        <div class="heat-legenda">menos <i></i><i class="n1"></i><i class="n2"></i><i class="n3"></i><i class="n4"></i> mais volume no dia</div>
+      </section>
+      <div class="grid2">
+        <section class="card" aria-label="Equilíbrio muscular detalhado">
+          <div class="card-cab"><h2>Equilíbrio muscular</h2></div>
+          <div id="balanceStats"></div><p class="hint" id="balanceFonteStats"></p>
+        </section>
+        <section class="card" aria-label="Curva do peso corporal">
+          <div class="card-cab"><h2>Curva do peso</h2></div>
+          <div id="pesoSparkStats"></div>
+        </section>
+      </div>
+    </div>
+    <div class="grid2">
+      <section class="card">
+        <h2>Progresso</h2>
+        <p class="hint">Volume de cada treino registrado. Constância ganha de um treino perfeito: três treinos honestos por semana mudam o corpo.</p>
+        <div id="grafico"></div>
+        <h3 style="margin-top:22px">Histórico completo</h3>
+        <div id="historico"></div>
+        <button class="btn ghost danger mini" id="btnLimparHistorico" style="margin-top:12px">Limpar histórico</button>
+      </section>
+      <aside>
+        <section class="card">
+          <h2>Recordes (maior carga)</h2>
+          <div id="recordes"></div>
+        </section>
+        <section class="card">
+          <h2>Peso corporal</h2>
+          <p class="hint">Registre quando quiser, sem neurose. Fica só neste aparelho.</p>
+          <div class="row">
+            <input id="pesoInput" type="text" inputmode="decimal" placeholder="kg, ex.: 78,5" aria-label="Peso corporal em quilos">
+            <button class="btn primary" id="btnPeso">Registrar</button>
+          </div>
+          <div id="pesos" style="margin-top:10px"></div>
+        </section>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>Treino Livre v5 · app pessoal do Alexandre. Manequim 3D próprio (modelo MakeHuman/MPFB, assets CC0; poses, equipamento e GIFs nossos), textos e código próprios, nenhuma mídia de terceiros. Dicas genéricas de execução, não substitui profissional de educação física; dor não é meta. Dados neste navegador, sem conta e sem sincronizar: exporte o backup de vez em quando.</footer>
+
+<nav class="tabs" aria-label="Seções do app">
+  <button data-view="viewHome" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Início</button>
+  <button data-view="viewTreino" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Treino</button>
+  <button class="centro" id="btnCentro" aria-label="Iniciar treino agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button data-view="viewBiblioteca" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>Exercícios</button>
+  <button data-view="viewProgresso" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>Stats</button>
+</nav>
+
+<dialog id="dlgEx" aria-label="Detalhe do exercício"><div class="dlg" id="dlgConteudo"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+"use strict";
+/* Treino Livre v3 — manequim anatômico detalhado 100% próprio.
+   Cada padrão de movimento tem duas poses (início/fim) desenhadas à mão em
+   coordenadas; o motor interpola com pausa nas pontas, igual GIF de execução.
+   Nenhuma imagem, GIF ou código de terceiros. */
+/* Pose: [cabeca, pescoco, ombro, cotovelo, punho, quadril, joelho, tornozelo, joelho2, tornozelo2] x,y */
+const PADROES={
+"agachar":{rotulo:"Agacha e sobe",prop:"nenhum",foco:"perna",
+ a:[100,30,100,44,100,50,86,66,76,58,100,86,98,114,96,142,109,114,111,142],
+ b:[84,54,88,68,90,74,78,86,68,80,120,94,92,114,90,142,105,114,105,142],
+ passos:["Pés na largura dos ombros, pontas levemente para fora.","Desça empurrando o quadril para trás, como sentar numa cadeira.","Joelhos acompanham a ponta dos pés, peito aberto.","Suba empurrando o chão com o pé inteiro."],
+ erros:["Joelho caindo para dentro.","Calcanhar saindo do chão.","Arredondar a lombar no fundo."]},
+"agachar-barra":{rotulo:"Agacha com barra",prop:"barra-costas",foco:"perna",
+ a:[100,30,100,44,100,50,116,62,124,50,100,86,98,114,96,142,109,114,111,142],
+ b:[84,54,88,68,90,74,106,86,114,74,120,94,92,114,90,142,105,114,105,142],
+ passos:["Barra apoiada nas costas, não no pescoço.","Trave o abdômen antes de descer.","Desça até onde mantém a coluna neutra.","Suba firme, sem jogar o quadril para trás primeiro."],
+ erros:["Barra rolando para o pescoço.","Descer mais do que a mobilidade permite.","Joelhos colapsando para dentro."]},
+"dobrar-quadril":{rotulo:"Quadril para trás",prop:"halter",foco:"posterior",
+ a:[100,30,100,44,100,50,94,72,92,96,100,86,98,114,96,142,109,114,111,142],
+ b:[76,56,84,68,86,74,86,98,88,122,118,80,102,112,98,142,112,112,112,142],
+ passos:["Joelhos quase estendidos, só destravados.","Empurre o quadril para trás descendo a carga junto às pernas.","Coluna neutra o tempo todo, peito aberto.","Volte apertando o glúteo, sem hiperestender no topo."],
+ erros:["Arredondar as costas para descer mais.","Flexionar demais o joelho e virar agachamento.","Carga longe das pernas."]},
+"levantar-chao":{rotulo:"Levanta do chão",prop:"barra-chao",foco:"posterior",
+ a:[80,62,88,72,90,78,90,102,92,126,116,84,96,110,94,142,108,110,110,142],
+ b:[100,30,100,44,100,50,94,72,92,96,100,86,98,114,96,142,109,114,111,142],
+ passos:["Barra perto da canela, pés sob a barra.","Peito aberto, costas retas, abdômen travado.","Empurre o chão e suba com barra colada nas pernas.","Trave em pé apertando o glúteo."],
+ erros:["Puxar com as costas arredondadas.","Barra longe do corpo.","Jogar o tronco para trás no topo."]},
+"empurrar-deitado":{rotulo:"Desce e empurra",prop:"barra-peito",foco:"peito",
+ a:[48,84,62,86,70,86,70,64,70,44,112,90,130,108,130,140,142,108,142,140],
+ b:[48,84,62,86,70,86,50,82,68,68,112,90,130,108,130,140,142,108,142,140],
+ passos:["Deite com pés firmes e escápulas apertadas no banco.","Desça a barra com controle até perto do peito.","Cotovelos a uns 45–75° do tronco, não abertos a 90°.","Empurre para cima e levemente para trás, sem travar."],
+ erros:["Quicar a barra no peito.","Tirar o quadril do banco.","Punho dobrado para trás."]},
+"empurrar-halteres":{rotulo:"Desce e empurra",prop:"halteres-peito",foco:"peito",
+ a:[48,84,62,86,70,86,70,64,70,44,112,90,130,108,130,140,142,108,142,140],
+ b:[48,84,62,86,70,86,50,82,68,68,112,90,130,108,130,140,142,108,142,140],
+ passos:["Halteres acima do peito, palmas para frente.","Desça até a linha do peito, cotovelos a 45°.","Suba juntando os halteres sem bater um no outro.","Pés firmes, quadril no banco."],
+ erros:["Descer demais e forçar o ombro.","Halteres tortos, um mais alto que o outro.","Perder o controle na descida."]},
+"flexao":{rotulo:"Desce e empurra o chão",prop:"nenhum",foco:"peito",
+ a:[54,64,66,70,72,74,72,104,72,132,118,84,140,104,160,122,146,110,164,128],
+ b:[54,82,66,88,72,92,52,110,72,132,118,98,140,114,160,128,146,118,164,132],
+ passos:["Corpo em linha reta da cabeça ao calcanhar.","Mãos um pouco além dos ombros.","Desça até o peito quase tocar o chão.","Empurre o chão e trave o corpo no topo."],
+ erros:["Quadril caindo ou empinado.","Descer só metade do caminho.","Pescoço solto olhando para frente."]},
+"abrir-bracos":{rotulo:"Abre e fecha o arco",prop:"halter",foco:"peito",
+ a:[100,28,100,42,100,48,86,66,80,84,100,84,98,114,96,142,104,114,106,142],
+ b:[100,28,100,42,100,48,70,52,46,44,100,84,98,114,96,142,104,114,106,142],
+ passos:["Cotovelos com leve flexão fixa.","Abra em arco amplo sentindo alongar o peito.","Feche como se abraçasse um tronco.","Não transforme em supino: o cotovelo não dobra mais."],
+ erros:["Dobrar e estender o cotovelo (vira supino).","Abrir além do confortável para o ombro.","Usar carga pesada e perder o arco."]},
+"puxar-alto":{rotulo:"Puxa para o peito",prop:"polia-alta",foco:"costas",
+ a:[100,40,100,54,100,60,88,42,80,22,100,96,84,118,82,142,116,118,118,142],
+ b:[100,40,100,54,100,60,116,76,92,62,100,96,84,118,82,142,116,118,118,142],
+ passos:["Pegada firme, peito aberto, tronco levemente inclinado.","Puxe levando os cotovelos para baixo e para trás.","Barra até a altura do queixo/peito alto.","Suba devagar até quase estender os braços."],
+ erros:["Balançar o tronco para puxar.","Puxar atrás da nuca.","Encolher os ombros na orelha."]},
+"remada-curvada":{rotulo:"Puxa para a barriga",prop:"barra-remada",foco:"costas",
+ a:[76,52,84,64,86,70,86,94,88,118,116,78,102,110,98,142,112,110,112,142],
+ b:[76,52,84,64,86,70,116,82,98,94,116,78,102,110,98,142,112,110,112,142],
+ passos:["Tronco inclinado, coluna neutra, abdômen travado.","Puxe em direção ao abdômen, cotovelo para trás.","Aperte as escápulas no topo.","Desça devagar sem balançar o tronco."],
+ erros:["Usar o embalo da lombar.","Puxar para o peito alto com ombro encolhido.","Arredondar as costas."]},
+"remada-unilateral":{rotulo:"Puxa junto ao corpo",prop:"halter",foco:"costas",
+ a:[72,58,82,68,86,74,86,100,88,124,116,82,104,112,100,142,124,104,132,134],
+ b:[72,58,82,68,86,74,114,84,100,96,116,82,104,112,100,142,124,104,132,134],
+ passos:["Apoie joelho e mão no banco, costas retas.","Puxe o halter junto ao corpo, cotovelo perto da costela.","Não gire o tronco para ajudar.","Controle a volta até alongar."],
+ erros:["Girar o corpo para levantar mais peso.","Puxar com o bíceps, cotovelo longe do corpo.","Pescoço caído."]},
+"remada-baixa":{rotulo:"Puxa para a barriga",prop:"polia-baixa",foco:"costas",
+ a:[92,36,94,50,96,56,84,76,72,92,100,92,76,116,70,140,108,116,106,140],
+ b:[92,36,94,50,96,56,118,72,100,88,100,92,76,116,70,140,108,116,106,140],
+ passos:["Sentado, peito aberto, joelhos levemente flexionados.","Puxe o pegador até o abdômen.","Escápulas apertam atrás, ombros longe das orelhas.","Volte alongando sem arredondar as costas."],
+ erros:["Balançar o tronco para frente e trás.","Encolher os ombros.","Soltar a volta de uma vez."]},
+"barra-fixa":{rotulo:"Sobe até o queixo",prop:"barra-fixa",foco:"costas",
+ a:[100,58,100,70,100,76,92,50,86,26,100,110,99,132,98,148,106,132,108,148],
+ b:[100,34,100,46,100,52,76,44,86,26,100,86,99,112,98,134,106,112,108,134],
+ passos:["Pegada firme, corpo sem balanço.","Comece apertando as escápulas para baixo.","Suba até o queixo passar da barra.","Desça controlado até quase estender."],
+ erros:["Chutar as pernas para subir.","Descer despencando.","Encolher o pescoço para passar o queixo."]},
+"leg-press":{rotulo:"Empurra a plataforma",prop:"leg-press",foco:"perna",
+ a:[58,52,66,64,72,70,88,84,100,96,88,92,72,104,58,84,84,108,72,88],
+ b:[58,52,66,64,72,70,88,84,100,96,88,92,110,92,140,74,118,98,146,80],
+ passos:["Pés firmes na plataforma, largura dos ombros.","Desça até cerca de 90° no joelho, quadril colado no banco.","Empurre com o pé inteiro, sem travar o joelho.","Joelhos acompanham a ponta dos pés."],
+ erros:["Quadril descolando do banco no fundo.","Travar o joelho com força no topo.","Joelho caindo para dentro."]},
+"extensora":{rotulo:"Estende o joelho",prop:"cadeira",foco:"perna",
+ a:[84,34,86,48,88,54,98,72,104,88,92,88,92,114,92,140,104,114,104,140],
+ b:[84,34,86,48,88,54,98,72,104,88,92,88,74,92,52,92,88,96,68,96],
+ passos:["Encosto ajustado, rolo acima do tornozelo.","Estenda os joelhos com controle.","Segure um instante no topo.","Desça devagar, sem deixar o peso bater."],
+ erros:["Chutar a carga com embalo.","Levantar o quadril do banco.","Soltar a descida."]},
+"flexora":{rotulo:"Calcanhar para o glúteo",prop:"mesa-flexora",foco:"posterior",
+ a:[44,84,56,86,64,86,76,100,84,116,104,88,132,92,158,94,136,98,160,100],
+ b:[44,84,56,86,64,86,76,100,84,116,104,88,132,92,140,66,136,98,146,74],
+ passos:["Deitado, rolo atrás dos tornozelos.","Flexione trazendo os calcanhares ao glúteo.","Quadril colado no banco o tempo todo.","Volte devagar até quase estender."],
+ erros:["Levantar o quadril para ajudar.","Embalar a carga.","Descer despencando."]},
+"afundo":{rotulo:"Desce no passo",prop:"halter",foco:"perna",
+ a:[92,30,94,44,96,50,88,72,86,94,96,86,78,108,66,140,116,110,132,140],
+ b:[92,46,94,60,96,66,88,88,86,110,96,102,78,116,66,140,116,120,132,140],
+ passos:["Passo firme à frente, tronco ereto.","Desça até os dois joelhos perto de 90°.","Joelho da frente acompanha o pé, sem cair para dentro.","Empurre com a perna da frente para voltar."],
+ erros:["Passo curto demais e joelho muito à frente.","Tronco caindo para frente.","Empurrar com a perna de trás."]},
+"panturrilha":{rotulo:"Sobe na ponta do pé",prop:"degrau",foco:"panturrilha",
+ a:[100,34,100,48,100,54,92,76,90,98,100,90,98,118,96,144,108,118,110,144],
+ b:[100,24,100,38,100,44,92,66,90,88,100,80,98,108,96,140,108,108,110,140],
+ passos:["Ponta do pé no degrau, calcanhar livre.","Desça até sentir alongar bem.","Suba o mais alto que conseguir.","Pause um segundo no topo, sem quicar."],
+ erros:["Quicar usando o tendão.","Amplitude curtinha.","Dobrar o joelho para ajudar."]},
+"desenvolvimento":{rotulo:"Empurra para cima",prop:"halter",foco:"ombro",
+ a:[100,34,100,48,100,54,82,62,76,46,100,88,98,116,96,142,108,116,110,142],
+ b:[100,34,100,48,100,54,94,36,94,16,100,88,98,116,96,142,108,116,110,142],
+ passos:["Halteres na altura das orelhas, abdômen travado.","Empurre para cima até quase encostar.","Não arqueie a lombar para ajudar.","Desça controlado até a altura da orelha."],
+ erros:["Arquear as costas.","Bater os halteres no topo.","Descer abaixo do confortável."]},
+"elev-lateral":{rotulo:"Levanta até o ombro",prop:"halter",foco:"ombro",
+ a:[100,28,100,42,100,48,88,68,84,90,100,84,98,114,96,142,104,114,106,142],
+ b:[100,28,100,42,100,48,72,50,50,48,100,84,98,114,96,142,104,114,106,142],
+ passos:["Cotovelo levemente flexionado e fixo.","Levante até a altura do ombro, como despejar uma jarra.","Sem embalo do tronco.","Desça devagar, segurando a volta."],
+ erros:["Balançar o corpo para levantar.","Subir acima do ombro encolhendo.","Carga pesada demais e amplitude curta."]},
+"elev-frontal":{rotulo:"Levanta à frente",prop:"halter",foco:"ombro",
+ a:[100,30,100,44,100,50,94,72,92,94,100,86,98,114,96,142,109,114,111,142],
+ b:[100,30,100,44,100,50,78,52,58,50,100,86,98,114,96,142,109,114,111,142],
+ passos:["Braço quase estendido, leve flexão no cotovelo.","Levante à frente até a altura do ombro.","Tronco firme, sem balançar.","Desça controlado."],
+ erros:["Embalar com o quadril.","Subir acima da cabeça.","Encolher o ombro."]},
+"encolhimento":{rotulo:"Ombro na orelha",prop:"halter",foco:"ombro",
+ a:[100,32,100,46,100,52,90,72,88,94,100,88,98,116,96,142,106,116,108,142],
+ b:[100,36,100,48,100,50,90,66,88,88,100,88,98,116,96,142,106,116,108,142],
+ passos:["Halteres ao lado do corpo, braços estendidos.","Eleve os ombros em direção às orelhas.","Pause um segundo no topo.","Desça devagar até alongar."],
+ erros:["Girar os ombros em círculo.","Dobrar o cotovelo para ajudar.","Pressa sem pausa."]},
+"face-pull":{rotulo:"Puxa para o rosto",prop:"polia-alta",foco:"ombro",
+ a:[100,36,100,50,100,56,84,58,70,52,100,90,98,118,96,142,109,118,111,142],
+ b:[100,36,100,50,100,56,118,44,96,40,100,90,98,118,96,142,109,118,111,142],
+ passos:["Corda na altura do rosto, pegada neutra.","Puxe separando as pontas, cotovelos altos.","Aperte atrás dos ombros no fim.","Volte devagar sem encolher."],
+ erros:["Puxar para o peito em vez do rosto.","Cotovelo caindo.","Carga pesada e tronco balançando."]},
+"rosca":{rotulo:"Dobra o cotovelo",prop:"halter",foco:"braco",
+ a:[100,30,100,44,100,50,96,74,94,98,100,86,98,114,96,142,109,114,111,142],
+ b:[100,30,100,44,100,50,96,74,84,56,100,86,98,114,96,142,109,114,111,142],
+ passos:["Cotovelos colados ao corpo.","Suba sem balançar o tronco.","Aperte o bíceps no topo.","Desça até quase estender, controlado."],
+ erros:["Balançar o corpo para subir.","Cotovelo indo para frente.","Descer despencando."]},
+"rosca-scott":{rotulo:"Dobra apoiado",prop:"banco-scott",foco:"braco",
+ a:[88,34,90,48,92,54,78,76,66,96,94,90,84,116,80,142,106,116,108,142],
+ b:[88,34,90,48,92,54,78,76,76,58,94,90,84,116,80,142,106,116,108,142],
+ passos:["Braço apoiado no banco, axila encaixada.","Suba sem tirar o cotovelo do apoio.","Não estenda 100% no fundo com carga pesada.","Controle a descida inteira."],
+ erros:["Levantar o cotovelo do banco.","Estender total e relaxar embaixo.","Embalo com o ombro."]},
+"triceps-polia":{rotulo:"Estende o cotovelo",prop:"polia-alta",foco:"braco",
+ a:[100,34,100,48,100,54,98,78,84,66,100,90,98,118,96,142,109,118,111,142],
+ b:[100,34,100,48,100,54,98,78,96,102,100,90,98,118,96,142,109,118,111,142],
+ passos:["Cotovelos fixos ao lado do corpo.","Estenda os braços até travar de leve.","Abra a corda no final, se for corda.","Volte devagar até o antebraço passar do paralelo."],
+ erros:["Cotovelo abrindo e indo para frente.","Usar o peso do corpo para empurrar.","Amplitude curta."]},
+"triceps-testa":{rotulo:"Dobra e estende",prop:"barra-peito",foco:"braco",
+ a:[48,84,62,86,70,86,70,64,70,44,112,90,130,108,130,140,142,108,142,140],
+ b:[48,84,62,86,70,86,72,66,54,50,112,90,130,108,130,140,142,108,142,140],
+ passos:["Deitado, barra acima da testa, cotovelos apontando para cima.","Flexione só os cotovelos, descendo a barra.","Ombros parados o tempo todo.","Estenda sem travar com força."],
+ erros:["Mover o ombro e virar supino fechado.","Cotovelos abrindo para os lados.","Carga pesada demais para o cotovelo."]},
+"triceps-frances":{rotulo:"Estende atrás da cabeça",prop:"halter",foco:"braco",
+ a:[100,36,100,50,100,56,92,40,104,26,100,92,98,120,96,142,109,120,111,142],
+ b:[100,36,100,50,100,56,92,40,112,52,100,92,98,120,96,142,109,120,111,142],
+ passos:["Halter atrás da cabeça, cotovelos apontando para cima.","Desça flexionando só o cotovelo.","Abdômen travado, sem arquear.","Estenda até quase travar."],
+ erros:["Cotovelos abrindo.","Arquear a lombar.","Descer rápido demais."]},
+"mergulho":{rotulo:"Desce entre bancos",prop:"banco-mergulho",foco:"braco",
+ a:[92,34,94,48,96,54,104,74,110,92,96,88,80,110,64,138,104,112,96,140],
+ b:[92,52,94,66,96,72,116,84,110,92,96,106,80,124,64,140,104,126,96,142],
+ passos:["Mãos no banco atrás do corpo, dedos para frente.","Desça flexionando os cotovelos até uns 90°.","Peito aberto, ombros longe das orelhas.","Empurre para subir sem travar de vez."],
+ erros:["Descer demais e forçar o ombro.","Encolher o pescoço.","Quadril longe do banco."]},
+"prancha":{rotulo:"Segura firme",prop:"colchonete",foco:"core",
+ a:[54,78,66,82,72,86,72,112,84,130,118,92,140,110,160,128,146,116,164,132],
+ b:[54,80,66,84,72,88,72,112,84,130,118,96,140,112,160,128,146,118,164,132],
+ passos:["Antebraços no chão, cotovelo sob o ombro.","Corpo em linha reta, glúteo apertado.","Respire sem deixar o quadril cair.","Pare antes de perder a forma."],
+ erros:["Quadril caindo ou empinado demais.","Prender a respiração.","Pescoço caído."]},
+"supra":{rotulo:"Enrola o tronco",prop:"colchonete",foco:"core",
+ a:[52,104,64,108,72,110,60,96,52,84,104,116,124,100,142,124,130,106,148,126],
+ b:[62,82,74,92,82,98,70,82,60,70,104,116,124,100,142,124,130,106,148,126],
+ passos:["Joelhos flexionados, pés firmes.","Eleve os ombros enrolando a coluna.","Solte o ar na subida.","Desça devagar, sem relaxar de vez."],
+ erros:["Puxar o pescoço com as mãos.","Subir com embalo.","Prender a respiração."]},
+"elev-pernas":{rotulo:"Sobe e desce as pernas",prop:"colchonete",foco:"core",
+ a:[46,104,58,108,66,110,56,120,48,132,96,116,126,116,154,116,130,122,156,122],
+ b:[46,104,58,108,66,110,56,120,48,132,96,116,112,92,124,64,116,98,130,72],
+ passos:["Mãos sob o quadril ou segurando o banco.","Eleve as pernas juntas, joelho quase estendido.","Desça devagar sem encostar o calcanhar.","Lombar colada no chão."],
+ erros:["Lombar arqueando e descolando.","Embalar as pernas.","Descer rápido demais."]},
+"giro-tronco":{rotulo:"Gira de um lado ao outro",prop:"colchonete",foco:"core",
+ a:[86,48,90,62,92,68,76,84,62,98,96,102,78,118,70,140,114,118,120,140],
+ b:[110,48,106,62,104,68,120,84,134,98,100,102,78,118,70,140,114,118,120,140],
+ passos:["Sentado, tronco levemente inclinado para trás.","Gire o tronco tocando ao lado do quadril.","O giro vem do abdômen, não só dos braços.","Ritmo controlado, respirando."],
+ erros:["Só mexer os braços.","Arredondar as costas.","Pressa sem controle."]},
+"ponte":{rotulo:"Eleva o quadril",prop:"colchonete",foco:"gluteo",
+ a:[48,110,60,114,68,116,60,126,54,138,100,120,122,104,138,128,128,110,144,130],
+ b:[48,106,60,108,68,110,60,122,54,136,102,96,122,96,138,128,128,102,144,130],
+ passos:["Pés firmes, joelhos flexionados.","Eleve o quadril apertando o glúteo.","Topo com joelho, quadril e ombro alinhados.","Desça devagar sem relaxar de vez."],
+ erros:["Arquear a lombar no topo.","Empurrar com a ponta do pé.","Pressa sem apertar o glúteo."]},
+"hip-thrust":{rotulo:"Eleva o quadril com carga",prop:"banco-hip",foco:"gluteo",
+ a:[56,72,66,80,72,86,84,100,94,112,104,110,124,102,140,130,130,108,146,130],
+ b:[56,66,66,74,72,80,84,94,94,106,104,88,124,90,140,130,130,96,146,130],
+ passos:["Costas apoiadas no banco, barra sobre o quadril.","Queixo levemente para dentro, olhar para frente.","Eleve até o tronco ficar paralelo ao chão.","Aperte o glúteo um segundo no topo."],
+ erros:["Arquear a lombar no topo.","Pés longe ou perto demais.","Descer despencando."]},
+"abdutora":{rotulo:"Abre os joelhos",prop:"cadeira",foco:"gluteo",
+ a:[92,36,94,50,96,56,104,74,110,90,98,90,86,108,82,140,108,108,112,140],
+ b:[92,36,94,50,96,56,104,74,110,90,98,90,70,106,60,138,126,106,134,138],
+ passos:["Sentado, tronco firme, mãos no apoio.","Abra os joelhos contra a resistência.","Segure um instante aberto.","Volte devagar, sem deixar bater."],
+ erros:["Balançar o tronco para abrir.","Amplitude curtinha.","Soltar a volta."]},
+"hiperextensao":{rotulo:"Sobe o tronco",prop:"banco-hip",foco:"posterior",
+ a:[58,92,68,96,74,100,72,118,74,134,108,104,132,112,156,120,136,118,158,126],
+ b:[58,66,68,76,74,82,72,102,74,120,108,104,132,112,156,120,136,118,158,126],
+ passos:["Quadril apoiado, corpo alinhado no topo.","Desça flexionando o quadril, costas retas.","Suba apertando glúteo e posterior.","Não hiperestenda além da linha do corpo."],
+ erros:["Arredondar as costas.","Subir além do alinhado arqueando.","Embalo rápido."]},
+"dead-bug":{rotulo:"Braço e perna opostos",prop:"colchonete",foco:"core",
+ a:[46,104,58,108,66,110,60,88,58,66,96,116,112,94,124,70,122,104,138,124],
+ b:[46,104,58,108,66,110,48,100,36,112,96,116,126,116,154,116,112,94,124,70],
+ passos:["Deitado, braços para cima e joelhos a 90°.","Estenda braço e perna opostos devagar.","Lombar colada no chão o tempo todo.","Volte e troque o lado."],
+ erros:["Lombar descolando do chão.","Pressa e embalo.","Prender a respiração."]},
+"caminhada":{rotulo:"Passos firmes",prop:"esteira",foco:"cardio",
+ a:[100,30,100,44,100,50,88,70,80,88,100,86,84,110,72,138,112,112,124,136],
+ b:[100,30,100,44,100,50,110,70,118,88,100,86,112,110,124,138,84,110,72,136],
+ passos:["Inclinação moderada, ritmo que permita falar frases curtas.","Braços acompanham o passo.","Não se pendure no apoio da esteira.","Respire pelo nariz quando der."],
+ erros:["Segurar no painel e tirar o peso das pernas.","Inclinação alta demais e passo curto.","Olhar só para os pés."]},
+"bicicleta":{rotulo:"Pedala constante",prop:"bike",foco:"cardio",
+ a:[86,34,90,48,92,54,106,66,120,78,96,88,82,104,94,128,110,100,102,120],
+ b:[86,34,90,48,92,54,106,66,120,78,96,88,110,100,102,124,84,106,94,130],
+ passos:["Banco na altura do quadril.","Pedale em círculo, sem balançar o quadril.","Tronco firme, mãos leves no guidão.","Ritmo constante, respiração ritmada."],
+ erros:["Banco baixo demais forçando o joelho.","Quadril balançando.","Pedalar só empurrando para baixo."]},
+"polichinelo":{rotulo:"Abre e fecha",prop:"nenhum",foco:"cardio",
+ a:[100,30,100,44,100,50,90,72,86,94,100,86,98,114,96,142,104,114,106,142],
+ b:[100,26,100,40,100,46,78,30,64,16,100,82,80,108,64,138,122,108,138,138],
+ passos:["Salte abrindo pernas e braços ao mesmo tempo.","Volte à posição inicial com leveza.","Aterrisse na ponta do pé, joelho macio.","Ritmo constante."],
+ erros:["Aterrissar duro com joelho travado.","Braços pela metade.","Perder o ritmo e o fôlego cedo."]},
+"corrida":{rotulo:"Joelho alto",prop:"nenhum",foco:"cardio",
+ a:[100,30,100,44,100,50,86,64,78,80,100,86,80,96,88,118,110,116,116,142],
+ b:[100,30,100,44,100,50,112,64,120,80,100,86,110,116,116,142,80,96,88,118],
+ passos:["Corra no lugar elevando os joelhos.","Braços acompanham, cotovelos a 90°.","Ponta do pé, contato rápido com o chão.","Tronco ereto, olhar para frente."],
+ erros:["Inclinar o tronco para trás.","Bater o calcanhar com força.","Ombros encolhidos."]},
+"burpee":{rotulo:"Desce, apoia e levanta",prop:"colchonete",foco:"cardio",
+ a:[100,30,100,44,100,50,88,68,80,86,100,86,92,112,88,142,108,112,112,142],
+ b:[56,76,68,82,74,86,74,112,74,134,116,92,138,108,158,126,144,114,162,130],
+ passos:["Agache e apoie as mãos no chão.","Leve os pés para trás até a prancha.","Volte os pés e fique em pé.","Versão adaptada: sem salto e sem flexão."],
+ erros:["Quadril caindo na prancha.","Levantar arredondando as costas.","Pressa perdendo a forma."]},
+"mountain":{rotulo:"Joelho no peito alternado",prop:"colchonete",foco:"core",
+ a:[54,70,66,76,72,80,72,108,72,134,116,88,96,104,104,128,140,106,160,124],
+ b:[54,70,66,76,72,80,72,108,72,134,116,88,140,106,160,124,96,104,104,128],
+ passos:["Prancha alta, mãos sob os ombros.","Traga um joelho ao peito de cada vez.","Quadril firme, sem balançar para os lados.","Ritmo rápido com controle."],
+ erros:["Quadril subindo demais.","Balançar o corpo inteiro.","Prender a respiração."]},
+"corda-naval":{rotulo:"Ondas alternadas",prop:"corda",foco:"cardio",
+ a:[88,38,92,52,94,58,82,76,72,92,104,88,96,114,92,142,112,114,114,142],
+ b:[88,38,92,52,94,58,106,70,116,84,104,88,96,114,92,142,112,114,114,142],
+ passos:["Base firme, joelhos levemente flexionados.","Faça ondas alternadas com os braços.","Abdômen travado, tronco estável.","Ondas chegando até o fim da corda."],
+ erros:["Só mexer os pulsos.","Arredondar as costas.","Ondas curtas sem força."]},
+"remo-erg":{rotulo:"Empurra, puxa, volta",prop:"remo",foco:"cardio",
+ a:[82,52,86,64,88,70,100,82,114,90,94,102,78,114,66,134,102,116,94,136],
+ b:[90,48,92,60,94,66,114,72,104,72,98,102,112,110,128,130,118,114,132,132],
+ passos:["Empurre com as pernas primeiro.","Depois incline o tronco e puxe para a barriga.","Volte na ordem inversa: braços, tronco, pernas.","Ritmo: forte na ida, calmo na volta."],
+ erros:["Puxar com os braços antes das pernas.","Arredondar as costas.","Voltar rápido demais e perder o ritmo."]},
+"escada":{rotulo:"Sobe degrau a degrau",prop:"degrau",foco:"cardio",
+ a:[96,32,98,46,100,52,88,72,82,90,100,88,82,104,76,126,110,114,114,142],
+ b:[96,26,98,40,100,46,110,66,118,84,100,82,104,100,110,124,88,112,84,138],
+ passos:["Pé inteiro no degrau.","Empurre com a perna de cima para subir.","Tronco ereto, sem se pendurar no apoio.","Desça controlado, sem despencar."],
+ erros:["Empurrar com a perna de baixo.","Segurar no corrimão tirando o peso.","Joelho caindo para dentro."]}
+};
+/* nome, grupo, equipamento, nível, séries, reps, padrão, músculos, dica curta */
+const EX_BASE=[
+["Supino reto com barra","Peito","Barra","Intermediário",4,10,"empurrar-deitado","Peitoral maior · tríceps · ombro da frente","O clássico de peito: barra desce no meio do peito e sobe firme."],
+["Supino inclinado com halteres","Peito","Halteres","Iniciante",3,12,"empurrar-halteres","Peitoral superior · ombro da frente","Banco a uns 30°: foca a parte alta do peito."],
+["Supino reto com halteres","Peito","Halteres","Iniciante",3,12,"empurrar-halteres","Peitoral maior · tríceps","Mais amplitude que a barra e cada braço trabalha sozinho."],
+["Flexão de braços","Peito","Peso corporal","Iniciante",3,12,"flexao","Peitoral · tríceps · core","Sem equipamento e funciona em qualquer lugar."],
+["Crucifixo com halteres","Peito","Halteres","Iniciante",3,12,"abrir-bracos","Peitoral maior","Arco amplo e carga leve: é alongamento com força."],
+["Crucifixo na máquina (peck deck)","Peito","Máquina","Iniciante",3,14,"abrir-bracos","Peitoral maior","Fecha o arco apertando o peito no fim."],
+["Crossover na polia","Peito","Polia","Intermediário",3,14,"abrir-bracos","Peitoral maior · ombro da frente","Tensão o movimento inteiro, ótimo para finalizar."],
+["Puxada alta na polia","Costas","Polia","Iniciante",4,12,"puxar-alto","Dorsal · bíceps","Constrói largura nas costas sem precisar de barra fixa."],
+["Barra fixa","Costas","Peso corporal","Avançado",4,8,"barra-fixa","Dorsal · bíceps · antebraço","O rei das costas com o peso do corpo."],
+["Remada curvada com barra","Costas","Barra","Intermediário",4,10,"remada-curvada","Dorsal · romboides · lombar","Espessura nas costas, com a lombar trabalhando junto."],
+["Remada unilateral com halter","Costas","Halteres","Iniciante",3,12,"remada-unilateral","Dorsal · romboides","Um lado de cada vez, corrige diferença entre lados."],
+["Remada baixa na polia","Costas","Polia","Iniciante",3,12,"remada-baixa","Dorsal · romboides · trapézio","Puxa para a barriga apertando as escápulas."],
+["Remada cavalinho","Costas","Barra","Intermediário",3,10,"remada-curvada","Dorsal · trapézio","Barra entre as pernas, puxada forte para a barriga."],
+["Pullover com halter","Costas","Halteres","Iniciante",3,12,"abrir-bracos","Dorsal · peitoral · serrátil","Arco por cima da cabeça alongando o dorsal."],
+["Agachamento livre","Pernas","Barra","Intermediário",4,10,"agachar-barra","Quadríceps · glúteo · core","O exercício mais completo de perna."],
+["Agachamento goblet","Pernas","Halteres","Iniciante",3,12,"agachar","Quadríceps · glúteo","Halter no peito: aprende o agachamento com postura."],
+["Leg press","Pernas","Máquina","Iniciante",4,12,"leg-press","Quadríceps · glúteo","Muita carga com a lombar apoiada e segura."],
+["Cadeira extensora","Pernas","Máquina","Iniciante",3,14,"extensora","Quadríceps","Isola a frente da coxa, ótimo para finalizar."],
+["Mesa flexora","Pernas","Máquina","Iniciante",3,14,"flexora","Posterior de coxa","Isola atrás da coxa, equilíbrio do joelho."],
+["Stiff com halteres","Pernas","Halteres","Intermediário",3,12,"dobrar-quadril","Posterior de coxa · glúteo","Quadril para trás alongando atrás da coxa."],
+["Levantamento terra","Pernas","Barra","Avançado",4,6,"levantar-chao","Posterior · glúteo · costas inteiras","Força bruta do corpo todo, técnica em primeiro lugar."],
+["Afundo com halteres","Pernas","Halteres","Intermediário",3,10,"afundo","Quadríceps · glúteo","Um passo, desce e sobe: perna e equilíbrio juntos."],
+["Passada andando","Pernas","Halteres","Intermediário",3,12,"afundo","Quadríceps · glúteo · panturrilha","Afundo andando pelo corredor da academia."],
+["Agachamento búlgaro","Pernas","Halteres","Avançado",3,10,"afundo","Quadríceps · glúteo","Pé de trás no banco: uma perna de cada vez, sem piedade."],
+["Hip thrust com barra","Pernas","Barra","Intermediário",4,10,"hip-thrust","Glúteo máximo","O exercício número um para glúteo."],
+["Ponte de glúteo","Pernas","Peso corporal","Iniciante",3,14,"ponte","Glúteo · posterior","Versão sem carga do hip thrust, ótima para começar."],
+["Cadeira abdutora","Pernas","Máquina","Iniciante",3,16,"abdutora","Glúteo médio","Abre os joelhos: lateral do quadril e estabilidade."],
+["Elevação de panturrilha em pé","Pernas","Peso corporal","Iniciante",4,16,"panturrilha","Panturrilha (gastrocnêmio)","Amplitude completa, pausa no topo."],
+["Panturrilha no leg press","Pernas","Máquina","Iniciante",4,16,"panturrilha","Panturrilha","Ponta do pé na plataforma, empurra e volta."],
+["Desenvolvimento com halteres","Ombros","Halteres","Iniciante",4,10,"desenvolvimento","Deltoide · tríceps","Empurra para cima: ombro forte e redondo."],
+["Desenvolvimento militar com barra","Ombros","Barra","Intermediário",4,8,"desenvolvimento","Deltoide · tríceps · core","Em pé, barra da clavícula até acima da cabeça."],
+["Elevação lateral","Ombros","Halteres","Iniciante",3,14,"elev-lateral","Deltoide lateral","Largura do ombro: carga leve e controle total."],
+["Elevação frontal","Ombros","Halteres","Iniciante",3,12,"elev-frontal","Deltoide anterior","Frente do ombro, um braço de cada vez ou os dois."],
+["Crucifixo inverso","Ombros","Halteres","Iniciante",3,14,"abrir-bracos","Deltoide posterior · romboides","Tronco inclinado, abre os braços para trás."],
+["Face pull na polia","Ombros","Polia","Iniciante",3,16,"face-pull","Deltoide posterior · manguito","Saúde do ombro e postura, todo treino de costas."],
+["Encolhimento de ombros","Ombros","Halteres","Iniciante",3,14,"encolhimento","Trapézio superior","Sobe os ombros na orelha e segura."],
+["Rosca direta com barra","Braços","Barra","Iniciante",3,12,"rosca","Bíceps","O clássico de bíceps, cotovelo colado."],
+["Rosca alternada com halteres","Braços","Halteres","Iniciante",3,12,"rosca","Bíceps","Gira o punho na subida para apertar mais."],
+["Rosca martelo","Braços","Halteres","Iniciante",3,12,"rosca","Bíceps · braquial · antebraço","Pegada neutra: braço mais grosso de lado."],
+["Rosca scott","Braços","Barra","Iniciante",3,12,"rosca-scott","Bíceps","Braço apoiado, sem roubar com o ombro."],
+["Rosca concentrada","Braços","Halteres","Iniciante",3,12,"rosca-scott","Bíceps (pico)","Cotovelo na coxa, foco total num braço só."],
+["Tríceps na polia com corda","Braços","Polia","Iniciante",3,14,"triceps-polia","Tríceps","Abre a corda no fim para apertar de verdade."],
+["Tríceps testa com barra","Braços","Barra","Intermediário",3,12,"triceps-testa","Tríceps (cabeça longa)","Deitado, barra desce na testa só dobrando o cotovelo."],
+["Tríceps francês com halter","Braços","Halteres","Iniciante",3,12,"triceps-frances","Tríceps (cabeça longa)","Atrás da cabeça, alonga e estende."],
+["Mergulho entre bancos","Braços","Peso corporal","Intermediário",3,12,"mergulho","Tríceps · peitoral inferior","Entre dois bancos, desce e empurra."],
+["Mergulho nas paralelas","Braços","Peso corporal","Avançado",4,10,"mergulho","Tríceps · peitoral","Peso do corpo nas barras paralelas."],
+["Prancha abdominal","Core","Peso corporal","Iniciante",3,40,"prancha","Core inteiro","Segura firme respirando. Repetições = segundos."],
+["Abdominal supra","Core","Peso corporal","Iniciante",3,16,"supra","Reto abdominal","Enrola o tronco soltando o ar."],
+["Elevação de pernas deitado","Core","Peso corporal","Intermediário",3,12,"elev-pernas","Abdômen inferior · flexores do quadril","Sobe e desce sem encostar o calcanhar."],
+["Russian twist","Core","Peso corporal","Iniciante",3,20,"giro-tronco","Oblíquos","Gira o tronco de um lado ao outro."],
+["Dead bug","Core","Peso corporal","Iniciante",3,12,"dead-bug","Core profundo","Braço e perna opostos, lombar colada."],
+["Mountain climber","Core","Peso corporal","Intermediário",3,30,"mountain","Core · ombros · cardio","Joelho no peito alternado em prancha alta."],
+["Hiperextensão lombar","Core","Máquina","Iniciante",3,14,"hiperextensao","Lombar · glúteo · posterior","Sobe o tronco apertando glúteo, sem arquear."],
+["Caminhada inclinada na esteira","Cardio","Máquina","Iniciante",1,20,"caminhada","Cardio · panturrilha · glúteo","Inclinação moderada, sem se pendurar. Repetições = minutos."],
+["Bicicleta ergométrica","Cardio","Máquina","Iniciante",1,20,"bicicleta","Cardio · quadríceps","Ritmo constante, joelho agradece. Repetições = minutos."],
+["Elíptico (transport)","Cardio","Máquina","Iniciante",1,20,"caminhada","Cardio de baixo impacto","Sem impacto nas articulações. Repetições = minutos."],
+["Escada ergométrica","Cardio","Máquina","Intermediário",1,15,"escada","Cardio · glúteo · panturrilha","Degrau a degrau, sem se pendurar. Repetições = minutos."],
+["Remo ergométrico","Cardio","Máquina","Intermediário",3,12,"remo-erg","Costas · pernas · cardio","Empurra com a perna, puxa com as costas."],
+["Corda naval","Cardio","Peso corporal","Intermediário",4,30,"corda-naval","Ombros · core · cardio","Ondas alternadas sem parar. Repetições = segundos."],
+["Polichinelo","Cardio","Peso corporal","Iniciante",3,30,"polichinelo","Corpo todo","Aquecimento clássico em qualquer lugar."],
+["Corrida estacionária","Cardio","Peso corporal","Iniciante",3,40,"corrida","Cardio · quadríceps","Joelho alto no lugar. Repetições = segundos."],
+["Burpee adaptado","Cardio","Peso corporal","Intermediário",3,10,"burpee","Corpo todo","Sem salto na versão adaptada, forma primeiro."]
+];
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const norm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const esc=s=>String(s||"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const clampInt=(v,min,max,padrao)=>{const n=Math.round(Number(String(v).replace(",",".")));return Number.isFinite(n)?Math.max(min,Math.min(max,n)):padrao;};
+const clampCarga=v=>{if(v===""||v===null||v===undefined)return "";const n=Number(String(v).replace(",","."));return Number.isFinite(n)&&n>=0?Math.min(1000,n):"";};
+const fmtData=iso=>{const d=new Date(iso);return d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})+" "+d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});};
+let toastT=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),3400);}
+
+/* ---------- motor do manequim anatômico detalhado (v3, 100% próprio) ----------
+   Figura desenhada por formas musculares afuniladas com sombreamento,
+   músculo-alvo em vermelho, equipamento desenhado e fundo claro, no
+   nível de leitura da referência (boneco anatômico em GIF), sem copiar
+   mídia de terceiros. Poses a/b interpoladas com pausa nas pontas. */
+const J={cab:0,pes:2,omb:4,cot:6,pun:8,qua:10,joe:12,tor:14,joe2:16,tor2:18};
+const PELE={perto:"#d8bfa3",pertoSombra:"#b08d68",pertoLuz:"#eeddc6",longe:"#a98a6b",longeSombra:"#7d6248",contorno:"#4c3a2a"};
+const VERM="#c0392b", VERM_ESC="#8e2418", VERM_LUZ="#e5735f";
+function cenaEstatica(prop){
+  const metal="#3c4046",escuro="#22252a",claro="#6b7280",pad="#2b2e34";
+  const banco=`<g><rect x="30" y="94" width="112" height="10" rx="4" fill="${pad}"/><rect x="30" y="94" width="112" height="3.5" rx="2" fill="#454a52"/>
+    <rect x="42" y="104" width="7" height="40" fill="${metal}"/><rect x="124" y="104" width="7" height="40" fill="${metal}"/>
+    <rect x="34" y="141" width="24" height="5" rx="2" fill="${escuro}"/><rect x="116" y="141" width="24" height="5" rx="2" fill="${escuro}"/></g>`;
+  const rack=`<g><rect x="52" y="26" width="7" height="118" fill="${metal}"/><rect x="66" y="26" width="7" height="118" fill="${escuro}"/>
+    ${[0,1,2,3,4,5].map(i=>`<circle cx="55.5" cy="${40+i*16}" r="1.8" fill="#14161a"/><circle cx="69.5" cy="${40+i*16}" r="1.8" fill="#14161a"/>`).join("")}
+    <path d="M52 44 h16 l-4 8 h-12z" fill="${claro}"/><rect x="44" y="141" width="38" height="5" rx="2" fill="${escuro}"/></g>`;
+  switch(prop){
+    case "barra-peito": return rack+banco;
+    case "halteres-peito": return banco;
+    case "banco-scott": return `<g><rect x="50" y="84" width="56" height="11" rx="5" fill="${pad}" transform="rotate(-24 78 90)"/><rect x="84" y="92" width="38" height="10" rx="4" fill="${pad}"/><rect x="98" y="102" width="7" height="42" fill="${metal}"/><rect x="88" y="141" width="28" height="5" rx="2" fill="${escuro}"/></g>`;
+    case "banco-mergulho": return `<g><rect x="94" y="90" width="66" height="10" rx="4" fill="${pad}"/><rect x="146" y="100" width="7" height="44" fill="${metal}"/><rect x="100" y="100" width="7" height="44" fill="${metal}"/></g>`;
+    case "banco-hip": return `<g><rect x="26" y="76" width="58" height="11" rx="4" fill="${pad}"/><rect x="32" y="87" width="7" height="57" fill="${metal}"/><rect x="24" y="141" width="26" height="5" rx="2" fill="${escuro}"/></g>`;
+    case "polia-alta": return `<g><rect x="30" y="6" width="12" height="138" fill="${metal}"/><rect x="30" y="6" width="58" height="10" rx="4" fill="${metal}"/>
+      <circle cx="82" cy="18" r="6" fill="${escuro}"/><circle cx="82" cy="18" r="2.4" fill="${claro}"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="33" y="${104+i*8}" width="6" height="6" rx="1.5" fill="${i%2?escuro:claro}"/>`).join("")}
+      <line class="cabo" x1="82" y1="22" x2="82" y2="34" stroke="#555b63" stroke-width="2.2"/></g>`;
+    case "polia-baixa": return `<g><rect x="18" y="6" width="12" height="138" fill="${metal}"/><rect x="18" y="126" width="52" height="10" rx="4" fill="${metal}"/>
+      <circle cx="64" cy="130" r="6" fill="${escuro}"/><circle cx="64" cy="130" r="2.4" fill="${claro}"/>
+      ${[0,1,2,3,4].map(i=>`<rect x="21" y="${92+i*8}" width="6" height="6" rx="1.5" fill="${i%2?escuro:claro}"/>`).join("")}
+      <line class="cabo" x1="64" y1="126" x2="76" y2="94" stroke="#555b63" stroke-width="2.2"/><rect x="70" y="116" width="48" height="9" rx="4" fill="${pad}"/></g>`;
+    case "barra-fixa": return `<g><rect x="26" y="18" width="148" height="7" rx="3.5" fill="${metal}"/><rect x="34" y="18" width="8" height="126" fill="${metal}"/><rect x="158" y="18" width="8" height="126" fill="${escuro}"/><rect x="26" y="141" width="26" height="5" rx="2" fill="${escuro}"/><rect x="150" y="141" width="26" height="5" rx="2" fill="${escuro}"/></g>`;
+    case "leg-press": return `<g><rect x="28" y="64" width="62" height="11" rx="5" fill="${pad}" transform="rotate(38 59 70)"/><rect x="126" y="34" width="13" height="82" rx="5" fill="${metal}" transform="rotate(18 132 75)"/><rect x="34" y="120" width="126" height="9" rx="4" fill="${escuro}"/><circle cx="146" cy="52" r="13" fill="${escuro}"/><circle cx="146" cy="52" r="8" fill="none" stroke="${claro}" stroke-width="2"/></g>`;
+    case "cadeira": return `<g><rect x="76" y="32" width="13" height="64" rx="5" fill="${pad}"/><rect x="74" y="90" width="56" height="11" rx="4" fill="${pad}"/><rect x="118" y="101" width="7" height="43" fill="${metal}"/><circle cx="132" cy="112" r="10" fill="${escuro}"/><circle cx="132" cy="112" r="5.5" fill="none" stroke="${claro}" stroke-width="2"/></g>`;
+    case "mesa-flexora": return `<g><rect x="28" y="94" width="134" height="11" rx="5" fill="${pad}"/><rect x="38" y="105" width="7" height="39" fill="${metal}"/><rect x="142" y="105" width="7" height="39" fill="${metal}"/><circle cx="150" cy="118" r="10" fill="${escuro}"/></g>`;
+    case "esteira": return `<g><rect x="24" y="138" width="154" height="9" rx="4" fill="${escuro}"/><rect x="30" y="138" width="120" height="3" fill="#454a52"/><rect x="160" y="62" width="8" height="80" fill="${metal}"/><rect x="130" y="56" width="42" height="12" rx="5" fill="${pad}"/><rect x="138" y="59" width="16" height="6" rx="2" fill="#c6f24e" opacity=".8"/></g>`;
+    case "bike": return `<g><circle cx="74" cy="124" r="21" fill="none" stroke="${metal}" stroke-width="5"/><circle cx="140" cy="124" r="21" fill="none" stroke="${metal}" stroke-width="5"/><path d="M74 124 L104 92 L140 124 M104 92 L128 86 M98 84 h16" stroke="${metal}" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="106" cy="118" r="7" fill="${escuro}"/></g>`;
+    case "degrau": return `<g><rect x="56" y="124" width="90" height="20" rx="4" fill="${metal}"/><rect x="56" y="124" width="90" height="6" rx="3" fill="#c6f24e" opacity=".75"/></g>`;
+    case "colchonete": return `<rect x="24" y="135" width="154" height="9" rx="4.5" fill="#7a8699"/><rect x="24" y="135" width="154" height="3" rx="1.5" fill="#9aa6b8"/>`;
+    case "remo": return `<g><rect x="22" y="125" width="156" height="9" rx="4" fill="${escuro}"/><rect x="148" y="88" width="26" height="42" rx="7" fill="${metal}"/><circle cx="161" cy="106" r="10" fill="${escuro}"/><circle cx="161" cy="106" r="5" fill="none" stroke="${claro}" stroke-width="2"/><rect x="66" y="116" width="34" height="9" rx="4" fill="${pad}"/><line class="cabo" x1="148" y1="102" x2="112" y2="88" stroke="#555b63" stroke-width="2.2"/></g>`;
+    case "corda": return `<g><path class="corda1" d="M72 92 Q40 118 16 142" stroke="#3c4046" stroke-width="6" fill="none" stroke-linecap="round"/><path class="corda2" d="M116 84 Q142 112 170 142" stroke="#555b63" stroke-width="6" fill="none" stroke-linecap="round"/><rect x="8" y="136" width="18" height="8" rx="3" fill="${escuro}"/><rect x="162" y="136" width="18" height="8" rx="3" fill="${escuro}"/></g>`;
+    default: return "";
+  }
+}
+function propDinamico(prop){
+  const anilha=(r,dx,dy,cor)=>`<g transform="translate(${dx} ${dy})"><circle r="${r}" fill="${cor}"/><circle r="${r*0.78}" fill="none" stroke="#6b7280" stroke-width="2"/><circle r="${r*0.34}" fill="#22252a"/><circle r="3.2" fill="#c9ced6"/></g>`;
+  if(prop.startsWith("barra-")&&prop!=="barra-fixa")
+    return `<g class="prop-dinamico">${anilha(11,7,4,"#2b2e34")}${anilha(14.5,0,0,"#1d1f24")}<rect x="-3" y="-3" width="6" height="6" rx="2" fill="#9aa1ab"/></g>`;
+  if(prop==="halter"||prop==="halteres-peito"){
+    const h=(cls,cor)=>`<g class="${cls}"><rect x="-17" y="-3" width="34" height="6" rx="3" fill="#6b7280"/><rect x="-19" y="-10" width="7" height="20" rx="2.5" fill="${cor}"/><rect x="12" y="-10" width="7" height="20" rx="2.5" fill="${cor}"/><rect x="-12" y="-7.5" width="4" height="15" rx="2" fill="#454a52"/><rect x="8" y="-7.5" width="4" height="15" rx="2" fill="#454a52"/></g>`;
+    return `<g class="prop-dinamico">${h("halter1","#1d1f24")}${prop==="halteres-peito"?h("halter2","#33373e"):""}</g>`;
+  }
+  return `<g class="prop-dinamico"></g>`;
+}
+/* forma muscular afunilada entre dois pontos, com ventre e sombra */
+function musculo(ax,ay,bx,by,w1,wm,w2,fill,sombra,contorno){
+  const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy)||1,px=-dy/L,py=dx/L;
+  const mx=ax+dx*0.42,my=ay+dy*0.42;
+  const P=(x,y,w,s)=>`${(x+px*w*s).toFixed(1)} ${(y+py*w*s).toFixed(1)}`;
+  const d=`M${P(ax,ay,w1,1)} Q${P(mx,my,wm,1)} ${P(bx,by,w2,1)} L${P(bx,by,w2,-1)} Q${P(mx,my,wm*0.82,-1)} ${P(ax,ay,w1,-1)} Z`;
+  const luz=`M${P(ax+dx*0.12,ay+dy*0.12,w1*0.45,1)} Q${P(mx,my,wm*0.55,1)} ${P(ax+dx*0.8,ay+dy*0.8,w2*0.4,1)}`;
+  return `<path d="${d}" fill="${fill}" stroke="${contorno}" stroke-width="1.1" stroke-linejoin="round"/>`
+       + `<path d="${luz}" fill="none" stroke="${sombra}" stroke-width="1.6" stroke-linecap="round" opacity=".55"/>`;
+}
+function ponto(p,nome,dx=0,dy=0){return [p[J[nome]]+dx,p[J[nome]+1]+dy];}
+function membro(p,a,b,w1,wm,w2,fill,sombra,dx=0,dy=0){
+  const A=ponto(p,a,dx,dy),B=ponto(p,b,dx,dy);
+  return musculo(A[0],A[1],B[0],B[1],w1,wm,w2,fill,sombra,PELE.contorno);
+}
+function tenis(p,nome,dx=0,dy=0,cor="#22252a"){
+  const [x,y]=ponto(p,nome,dx,dy);
+  return `<g transform="translate(${x} ${y})"><path d="M-7 2 Q-8 -4 -2 -5 L7 -3 Q13 -2 13 2 L13 4 L-7 4 Z" fill="${cor}" stroke="#101216" stroke-width="1"/><rect x="-7" y="3" width="20" height="2.6" rx="1.3" fill="#e8e4dc"/></g>`;
+}
+function mao(p,dx=0,dy=0,fill){
+  const [x,y]=ponto(p,"pun",dx,dy);
+  return `<circle cx="${x}" cy="${y}" r="5" fill="${fill}" stroke="${PELE.contorno}" stroke-width="1.1"/>`;
+}
+function corpoAnatomico(p,foco){
+  const alvo=foco;
+  const corAlvo=(parte,normal)=>parte===alvo?VERM:normal;
+  const somAlvo=(parte,normal)=>parte===alvo?VERM_ESC:normal;
+  let s="";
+  /* lado longe (atrás, mais escuro, deslocado) */
+  s+=membro(p,"qua","joe2",8.5,10,5.5,PELE.longe,PELE.longeSombra,7,1);
+  s+=membro(p,"joe2","tor2",5,6.5,3.2,corAlvo("panturrilha",PELE.longe),somAlvo("panturrilha",PELE.longeSombra),7,1);
+  s+=tenis(p,"tor2",7,1,"#33373e");
+  s+=membro(p,"omb","cot",6,7.5,4.5,corAlvo("braco",PELE.longe),somAlvo("braco",PELE.longeSombra),7,2);
+  s+=membro(p,"cot","pun",4.5,5.5,3,PELE.longe,PELE.longeSombra,7,2);
+  s+=mao(p,7,2,PELE.longe);
+  /* tronco com volume: peitoral, abdômen, dorsal */
+  const omb=ponto(p,"omb"),qua=ponto(p,"qua"),pes=ponto(p,"pes");
+  const dx=qua[0]-omb[0],dy=qua[1]-omb[1],L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,px=-uy,py=ux;
+  const T=(t,w,sgn=1)=>`${(omb[0]+dx*t+px*w*sgn).toFixed(1)} ${(omb[1]+dy*t+py*w*sgn).toFixed(1)}`;
+  const troncoFill=(alvo==="costas")?VERM:PELE.perto;
+  s+=`<path d="M${T(-0.06,12.5)} Q${T(0.35,13.5)} ${T(0.72,9)} Q${T(0.95,10.5)} ${T(1.04,9.5)} L${T(1.04,9.5,-1)} Q${T(0.8,9,-1)} ${T(0.45,10.5,-1)} Q${T(0.1,12,-1)} ${T(-0.06,12.5,-1)} Z" fill="${troncoFill}" stroke="${PELE.contorno}" stroke-width="1.2" stroke-linejoin="round"/>`;
+  /* peitoral (vermelho quando é o alvo) */
+  const pecC=[omb[0]+dx*0.22+px*3,omb[1]+dy*0.22+py*3];
+  const ang=Math.atan2(dy,dx)*180/Math.PI;
+  s+=`<ellipse cx="${pecC[0].toFixed(1)}" cy="${pecC[1].toFixed(1)}" rx="${Math.max(8,L*0.17).toFixed(1)}" ry="7.5" transform="rotate(${ang.toFixed(1)} ${pecC[0].toFixed(1)} ${pecC[1].toFixed(1)})" fill="${corAlvo("peito",PELE.pertoSombra)}" opacity="${alvo==="peito"?0.95:0.5}" stroke="${alvo==="peito"?VERM_ESC:PELE.contorno}" stroke-width="1"/>`;
+  /* abdômen: linhas de separação */
+  const absCor=alvo==="core"?VERM:PELE.pertoSombra;
+  [0.48,0.62,0.76].forEach(t=>{
+    s+=`<path d="M${T(t,6.5)} Q${T(t+0.05,0)} ${T(t,6.5,-1)}" fill="none" stroke="${absCor}" stroke-width="${alvo==="core"?2.4:1.4}" opacity=".45"/>`;
+  });
+  s+=`<path d="M${T(0.42,0)} L${T(0.88,0)}" stroke="${absCor}" stroke-width="${alvo==="core"?2.2:1.3}" opacity=".7"/>`;
+  if(alvo==="core")s+=`<ellipse cx="${(omb[0]+dx*0.65).toFixed(1)}" cy="${(omb[1]+dy*0.65).toFixed(1)}" rx="8" ry="${Math.max(8,L*0.2).toFixed(1)}" transform="rotate(${ang.toFixed(1)} ${(omb[0]+dx*0.65).toFixed(1)} ${(omb[1]+dy*0.65).toFixed(1)})" fill="${VERM}" opacity=".45"/>`;
+  /* shorts sobre o quadril e início da coxa */
+  const joe=ponto(p,"joe");
+  s+=`<path d="M${T(0.86,11)} L${T(1.12,10.5)} L${(qua[0]+(joe[0]-qua[0])*0.34+px*8).toFixed(1)} ${(qua[1]+(joe[1]-qua[1])*0.34+py*8).toFixed(1)} L${(qua[0]+(joe[0]-qua[0])*0.34-px*8).toFixed(1)} ${(qua[1]+(joe[1]-qua[1])*0.34-py*8).toFixed(1)} L${T(1.12,10.5,-1)} L${T(0.86,11,-1)} Z" fill="#22252a" stroke="#101216" stroke-width="1.1" stroke-linejoin="round"/>`;
+  if(alvo==="gluteo")s+=`<ellipse cx="${qua[0]}" cy="${qua[1]}" rx="11" ry="9" fill="${VERM}" opacity=".85" stroke="${VERM_ESC}"/>`;
+  /* perna perto: coxa (quadríceps/posterior) e panturrilha */
+  s+=membro(p,"qua","joe",9.5,11.5,6,corAlvo(alvo==="posterior"?"posterior":"perna",PELE.perto),somAlvo(alvo==="posterior"?"posterior":"perna",PELE.pertoSombra));
+  s+=membro(p,"joe","tor",5.5,7.5,3.4,corAlvo("panturrilha",PELE.perto),somAlvo("panturrilha",PELE.pertoSombra));
+  s+=tenis(p,"tor");
+  /* braço perto: deltoide, bíceps/tríceps, antebraço, mão */
+  s+=`<circle cx="${omb[0]}" cy="${omb[1]}" r="9" fill="${corAlvo("ombro",PELE.perto)}" stroke="${alvo==="ombro"?VERM_ESC:PELE.contorno}" stroke-width="1.2"/>`;
+  s+=`<path d="M${omb[0]-6} ${omb[1]+3} Q${omb[0]} ${omb[1]+8} ${omb[0]+6} ${omb[1]+3}" fill="none" stroke="${alvo==="ombro"?VERM_ESC:PELE.pertoSombra}" stroke-width="1.5"/>`;
+  s+=membro(p,"omb","cot",6.8,8.6,5,corAlvo("braco",PELE.perto),somAlvo("braco",PELE.pertoSombra));
+  s+=membro(p,"cot","pun",5,6,3.4,PELE.perto,PELE.pertoSombra);
+  s+=mao(p,0,0,PELE.perto);
+  /* pescoço e cabeça com cabelo, orelha e maxilar */
+  s+=membro(p,"pes","omb",5.5,5,6.5,PELE.perto,PELE.pertoSombra);
+  const cab=ponto(p,"cab");
+  s+=`<ellipse cx="${cab[0]}" cy="${cab[1]}" rx="9" ry="10.5" fill="${PELE.perto}" stroke="${PELE.contorno}" stroke-width="1.2"/>`;
+  s+=`<path d="M${cab[0]-9} ${cab[1]-1} A9 10.5 0 0 1 ${cab[0]+9} ${cab[1]-1} Q${cab[0]} ${cab[1]-6} ${cab[0]-9} ${cab[1]-1} Z" fill="#2b2119"/>`;
+  s+=`<circle cx="${cab[0]+1}" cy="${cab[1]+2}" r="2.6" fill="${PELE.pertoSombra}"/>`;
+  s+=`<path d="M${cab[0]-6} ${cab[1]+8} Q${cab[0]} ${cab[1]+11.5} ${cab[0]+6} ${cab[1]+8}" fill="none" stroke="${PELE.pertoSombra}" stroke-width="1.4"/>`;
+  return s;
+}
+function manequimSVG(padraoId,grande){
+  const p=PADROES[padraoId]||PADROES["agachar"];
+  const ext=matchMedia("(prefers-reduced-motion: reduce)").matches?"png":"gif";
+  return `<span class="manequim-wrap"><img class="manequim3d" src="../assets/gif3d/${esc(padraoId)}.${ext}" alt="Manequim 3D animado: ${esc(p.rotulo)}" loading="lazy" onerror="this.remove()">`+
+  `<svg viewBox="0 0 200 152" role="img" aria-label="Manequim anatômico animado: ${esc(p.rotulo)}" data-padrao="${esc(padraoId)}">
+  <rect width="200" height="152" fill="#f4f1ea"/>
+  ${Array.from({length:9},(_,i)=>`<line x1="${20*(i+1)}" y1="0" x2="${20*(i+1)}" y2="152" stroke="#e3ddd0" stroke-width="1"/>`).join("")}
+  ${Array.from({length:7},(_,i)=>`<line x1="0" y1="${20*(i+1)}" x2="200" y2="${20*(i+1)}" stroke="#e3ddd0" stroke-width="1"/>`).join("")}
+  <ellipse cx="100" cy="145" rx="72" ry="5" fill="#000" opacity=".10"/>
+  <line x1="6" y1="144" x2="194" y2="144" stroke="#b9b0a0" stroke-width="2.5" stroke-linecap="round"/>
+  ${cenaEstatica(p.prop)}
+  <g class="fantasma" opacity=".14">${corpoAnatomico(p.b,p.foco)}</g>
+  <g class="corpo"></g>
+  ${propDinamico(p.prop)}
+  </svg></span>`;
+}
+const animados=new Set(); let rafId=null;
+const reduzMovimento=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function desenhaPose(svg,t){
+  const p=PADROES[svg.dataset.padrao]||PADROES["agachar"];
+  const ciclo=(t%3200)/3200;
+  let u; if(ciclo<.38)u=ciclo/.38; else if(ciclo<.5)u=1; else if(ciclo<.88)u=1-(ciclo-.5)/.38; else u=0;
+  u=u*u*(3-2*u);
+  const pose=p.a.map((v,i)=>v+(p.b[i]-v)*u);
+  svg.querySelector(".corpo").innerHTML=corpoAnatomico(pose,p.foco);
+  const prop=svg.querySelector(".prop-dinamico");
+  if(prop){
+    let x=pose[J.pun],y=pose[J.pun+1];
+    if(p.prop==="barra-costas"){x=pose[J.omb]+4;y=pose[J.omb+1]-4;}
+    prop.setAttribute("transform",`translate(${x} ${y})`);
+    const h2=prop.querySelector(".halter2");
+    if(h2)h2.setAttribute("transform",`translate(${8} ${4})`);
+  }
+  const cabo=svg.querySelector(".cabo");
+  if(cabo){cabo.setAttribute("x2",pose[J.pun]);cabo.setAttribute("y2",pose[J.pun+1]);}
+}
+function loopAnimacao(t){
+  animados.forEach(svg=>{if(svg.isConnected)desenhaPose(svg,t);else animados.delete(svg);});
+  rafId=animados.size?requestAnimationFrame(loopAnimacao):null;
+}
+const observador=new IntersectionObserver(entradas=>{
+  entradas.forEach(e=>{
+    if(e.isIntersecting&&!reduzMovimento){animados.add(e.target);if(!rafId)rafId=requestAnimationFrame(loopAnimacao);}
+    else animados.delete(e.target);
+  });
+},{rootMargin:"80px"});
+function ativaManequins(raiz){
+  (raiz||document).querySelectorAll("svg[data-padrao]").forEach(svg=>{
+    desenhaPose(svg,reduzMovimento?1500:performance.now());
+    observador.observe(svg);
+  });
+}
+
+/* ---------- estado ---------- */
+const KEY="treino-livre-v2", KEY_ANTIGA="treino-livre-v1";
+let estado={slot:"A",treinos:{A:{nome:"",itens:[]},B:{nome:"",itens:[]},C:{nome:"",itens:[]}},
+  historico:[],favoritos:[],personalizados:[],pesos:[],descanso:60,sessao:null};
+function saneiaItens(arr,base){
+  if(!Array.isArray(arr))return[];
+  const vistos=new Set(),out=[];
+  for(const t of arr){
+    if(!t||typeof t!=="object")continue;
+    let e=base.find(x=>x.id===t.id)||base.find(x=>norm(x.nome)===norm(t.nome||""));
+    if(!e||vistos.has(e.id))continue; vistos.add(e.id);
+    out.push({id:e.id,series:clampInt(t.series,1,20,e.series),reps:clampInt(t.reps,1,500,e.reps),
+      carga:clampCarga(t.carga),feito:!!t.feito});
+  }
+  return out;
+}
+function catalogo(){
+  const base=EX_BASE.map((a,i)=>({id:"ex"+(i+1),nome:a[0],grupo:a[1],equip:a[2],nivel:a[3],series:a[4],reps:a[5],padrao:a[6],musculos:a[7],dica:a[8]}));
+  return base.concat(estado.personalizados||[]);
+}
+function carrega(){
+  try{
+    const bruto=localStorage.getItem(KEY);
+    if(bruto){const d=JSON.parse(bruto); if(d&&typeof d==="object")estado={...estado,...d};}
+    else{
+      const antigo=localStorage.getItem(KEY_ANTIGA);
+      if(antigo){const d=JSON.parse(antigo);
+        if(d&&d.treinos)estado.treinos=d.treinos;
+        if(d&&Array.isArray(d.historico))estado.historico=d.historico;
+        if(d&&d.slot)estado.slot=d.slot;}
+    }
+  }catch(e){/* armazenamento corrompido: começa limpo sem quebrar */}
+  if(!["A","B","C"].includes(estado.slot))estado.slot="A";
+  ["A","B","C"].forEach(s=>{if(!estado.treinos[s])estado.treinos[s]={nome:"",itens:[]};});
+  if(!Array.isArray(estado.historico))estado.historico=[];
+  if(!Array.isArray(estado.favoritos))estado.favoritos=[];
+  if(!Array.isArray(estado.personalizados))estado.personalizados=[];
+  if(!Array.isArray(estado.pesos))estado.pesos=[];
+  const base=catalogo();
+  ["A","B","C"].forEach(s=>{estado.treinos[s].itens=saneiaItens(estado.treinos[s].itens,base);
+    estado.treinos[s].nome=String(estado.treinos[s].nome||"").slice(0,80);});
+  estado.descanso=clampInt(estado.descanso,5,900,60);
+}
+let salvouOk=true;
+function salva(){
+  try{localStorage.setItem(KEY,JSON.stringify(estado));
+    if(!salvouOk){salvouOk=true;}
+    $("#salvoEm").textContent="Salvo neste aparelho às "+new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+".";
+  }catch(e){if(salvouOk){salvouOk=false;toast("O navegador bloqueou o salvamento. Exporte o backup para não perder o treino.");}}
+}
+const exPorId=id=>catalogo().find(e=>e.id===id);
+const treinoAtual=()=>estado.treinos[estado.slot];
+function ultimoRegistroDoExercicio(id){
+  for(const h of estado.historico){
+    const d=(h.detalhe||[]).find(x=>x.id===id);
+    if(d&&d.series&&d.series.length)return{data:h.data,series:d.series};
+  }
+  return null;
+}
+function sugestaoProgressao(item){
+  const u=ultimoRegistroDoExercicio(item.id);
+  if(!u)return"";
+  const feitas=u.series.filter(s=>s.feita);
+  if(!feitas.length)return"";
+  const bateuTudo=feitas.length>=item.series&&feitas.every(s=>+s.reps>=item.reps);
+  const cargaMax=Math.max(...feitas.map(s=>+s.carga||0));
+  if(bateuTudo&&cargaMax>0)return`Última vez você fechou tudo com ${cargaMax} kg. Hoje tenta ${cargaMax+2.5} kg ou +1 rep por série.`;
+  if(bateuTudo)return"Última vez você fechou todas as reps. Hoje tenta +2 reps por série ou adiciona carga.";
+  return`Última vez: ${feitas.map(s=>s.reps+(+s.carga?"×"+s.carga+"kg":"")).join(", ")}. Meta de hoje: fechar ${item.series}×${item.reps}.`;
+}
+
+/* ---------- biblioteca ---------- */
+function grupos(){return[...new Set(catalogo().map(e=>e.grupo))];}
+function equipamentos(){return[...new Set(catalogo().map(e=>e.equip))].sort();}
+function montaFiltros(){
+  $("#fGrupo").innerHTML='<option value="">Todos os grupos</option>'+grupos().map(g=>`<option>${esc(g)}</option>`).join("");
+  $("#fEquip").innerHTML='<option value="">Todo equipamento</option>'+equipamentos().map(g=>`<option>${esc(g)}</option>`).join("");
+  $("#mapa").innerHTML='<button data-grupo="" aria-pressed="true">Corpo todo</button>'+grupos().map(g=>`<button data-grupo="${esc(g)}" aria-pressed="false">${esc(g)}</button>`).join("");
+  $("#novoGrupo").innerHTML=grupos().map(g=>`<option>${esc(g)}</option>`).join("");
+  $("#novoEquip").innerHTML=equipamentos().map(g=>`<option>${esc(g)}</option>`).join("");
+  $("#novoPadrao").innerHTML=Object.entries(PADROES).map(([id,p])=>`<option value="${id}">${esc(p.rotulo)}</option>`).join("");
+}
+function renderBiblioteca(){
+  const q=norm($("#busca").value),g=$("#fGrupo").value,eq=$("#fEquip").value,nv=$("#fNivel").value;
+  const noTreino=new Set(treinoAtual().itens.map(i=>i.id));
+  const lista=catalogo().filter(e=>
+    (!q||norm(e.nome+" "+e.grupo+" "+e.musculos).includes(q))&&
+    (!g||e.grupo===g)&&(!eq||e.equip===eq)&&
+    (!nv||(nv==="fav"?estado.favoritos.includes(e.id):e.nivel===nv)));
+  $("#resultado").textContent=lista.length+" exercício(s), manequim animado em cada um. Toque em Ver execução para o passo a passo.";
+  $("#vazio").hidden=lista.length>0;
+  $("#grid").innerHTML=lista.map(e=>{
+    const fav=estado.favoritos.includes(e.id),dentro=noTreino.has(e.id);
+    return `<article class="ex">
+      <div class="stage">${manequimSVG(e.padrao)}<span class="fase">${esc(PADROES[e.padrao].rotulo)}</span></div>
+      <span class="badge">${esc(e.grupo)}</span>
+      <h3>${esc(e.nome)}</h3>
+      <div class="meta">${esc(e.equip)} · ${esc(e.nivel)} · padrão ${e.series}×${e.reps}</div>
+      <p class="dica">${esc(e.dica)}</p>
+      <div class="row">
+        <button class="btn ghost" data-ver="${e.id}">Ver execução</button>
+        <button class="fav${fav?" on":""}" data-fav="${e.id}" aria-pressed="${fav}" aria-label="${fav?"Desfavoritar":"Favoritar"} ${esc(e.nome)}">${fav?"★":"☆"}</button>
+      </div>
+      <button class="btn ${dentro?"no-treino":"primary"}" data-add="${e.id}">${dentro?"Já está no treino "+estado.slot:"+ Adicionar ao treino "+estado.slot}</button>
+    </article>`;}).join("");
+  ativaManequins($("#grid"));
+  $$("#mapa button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.grupo===g)));
+}
+function abreDetalhe(id){
+  const e=exPorId(id); if(!e)return;
+  const p=PADROES[e.padrao],u=ultimoRegistroDoExercicio(id);
+  const dentro=treinoAtual().itens.some(i=>i.id===id);
+  $("#dlgConteudo").innerHTML=`
+    <div class="sessao-cab"><h2 style="margin:0">${esc(e.nome)}</h2>
+    <button class="btn ghost mini" id="dlgFechar">Fechar</button></div>
+    <div style="margin-top:8px"><span class="tag">${esc(e.grupo)}</span><span class="tag">${esc(e.equip)}</span><span class="tag amb">${esc(e.nivel)}</span><span class="tag">padrão ${e.series}×${e.reps}</span></div>
+    <div class="stage">${manequimSVG(e.padrao,true)}<span class="fase">${esc(p.rotulo)}, em loop</span></div>
+    <p class="hint" style="text-align:center">A sombra clara é a posição final do movimento. O músculo em vermelho é o principal trabalhado.</p>
+    <h3>Músculos trabalhados</h3><p class="hint">${esc(e.musculos)}</p>
+    <h3>Como executar</h3><ol>${p.passos.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    <p class="hint"><b>Dica deste exercício:</b> ${esc(e.dica)}</p>
+    <h3>Erros comuns</h3><ul>${p.erros.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>
+    ${u?`<h3>Sua última vez</h3><p class="hint">${fmtData(u.data)}, ${u.series.filter(s=>s.feita).map(s=>s.reps+" reps"+(+s.carga?" com "+s.carga+" kg":"")).join(", ")||"sem série marcada"}.</p>`:""}
+    <div class="row" style="margin-top:14px">
+      <button class="btn ${dentro?"no-treino":"primary"}" data-add="${e.id}">${dentro?"Já está no treino "+estado.slot:"+ Adicionar ao treino "+estado.slot}</button>
+      <button class="btn ghost" data-trocar="${e.id}">Trocar por parecido</button>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" href="../assets/gif3d/${e.padrao}.gif" download>Baixar GIF do movimento</a>
+    </div>`;
+  const dlg=$("#dlgEx"); if(!dlg.open)dlg.showModal();
+  ativaManequins($("#dlgConteudo"));
+  $("#dlgFechar").onclick=()=>dlg.close();
+}
+
+/* ---------- treino ---------- */
+function volumePlanejado(){return treinoAtual().itens.reduce((s,i)=>s+i.series*i.reps,0);}
+function renderTreino(){
+  $$("#slots .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.slot===estado.slot)));
+  $("#nomeTreino").value=treinoAtual().nome;
+  const itens=treinoAtual().itens;
+  $("#listaVazia").hidden=itens.length>0;
+  $("#lista").innerHTML=itens.map((i,idx)=>{
+    const e=exPorId(i.id); if(!e)return"";
+    const sug=sugestaoProgressao(i);
+    return `<div class="item${i.feito?" done":""}">
+      <div class="cab">
+        <button class="mini-stage" data-ver="${e.id}" aria-label="Ver execução de ${esc(e.nome)}">${manequimSVG(e.padrao)}</button>
+        <div style="flex:1;min-width:0"><h4>${idx+1}. ${esc(e.nome)}</h4>
+        <div class="meta">${esc(e.grupo)} · ${esc(e.equip)} · toque no manequim pra ver a execução</div></div>
+      </div>
+      ${sug?`<p class="hint" style="margin:8px 0 0;color:var(--amb)">${esc(sug)}</p>`:""}
+      <div class="fields">
+        <label>Séries<input type="number" min="1" max="20" inputmode="numeric" value="${i.series}" data-campo="series" data-idx="${idx}" aria-label="Séries de ${esc(e.nome)}"></label>
+        <label>Reps<input type="number" min="1" max="500" inputmode="numeric" value="${i.reps}" data-campo="reps" data-idx="${idx}" aria-label="Repetições de ${esc(e.nome)}"></label>
+        <label>Carga (kg)<input type="text" inputmode="decimal" value="${i.carga}" placeholder="—" data-campo="carga" data-idx="${idx}" aria-label="Carga em quilos de ${esc(e.nome)}"></label>
+      </div>
+      <div class="acoes">
+        <button class="mini" data-acao="feito" data-idx="${idx}" aria-pressed="${i.feito}">${i.feito?"Feito ✓":"Marcar feito"}</button>
+        <button class="mini" data-acao="subir" data-idx="${idx}" aria-label="Subir ${esc(e.nome)}">↑ Subir</button>
+        <button class="mini" data-acao="descer" data-idx="${idx}" aria-label="Descer ${esc(e.nome)}">↓ Descer</button>
+        <button class="mini" data-ver="${e.id}">Execução</button>
+        <button class="mini" data-acao="remover" data-idx="${idx}" aria-label="Remover ${esc(e.nome)}">Remover</button>
+      </div>
+    </div>`;}).join("");
+  ativaManequins($("#lista"));
+  $("#stEx").textContent=catalogo().length;
+  $("#stTreino").textContent=itens.length;
+  $("#stVol").textContent=volumePlanejado();
+  const semana=Date.now()-7*864e5;
+  $("#stSemana").textContent=estado.historico.filter(h=>new Date(h.data).getTime()>=semana).length;
+  renderUltimos();
+}
+function renderUltimos(){
+  const ult=estado.historico.slice(0,4);
+  $("#ultimos").innerHTML=ult.length?`<ul class="hist">${ult.map(h=>
+    `<li><b>${esc(h.nome||"Treino")}</b> · ${fmtData(h.data)}<br>${h.feitos}/${h.total} exercícios · volume ${h.volume}</li>`).join("")}</ul>`
+    :'<p class="hint">Nenhum treino registrado ainda. Monte o treino, inicie a sessão guiada e marque as séries, o histórico nasce sozinho.</p>';
+}
+function adicionaAoTreino(id){
+  const e=exPorId(id); if(!e)return;
+  if(treinoAtual().itens.some(i=>i.id===id)){toast(e.nome+" já está no treino "+estado.slot+".");return;}
+  const u=ultimoRegistroDoExercicio(id);
+  const cargaSugerida=u?Math.max(0,...u.series.filter(s=>s.feita).map(s=>+s.carga||0)):"";
+  treinoAtual().itens.push({id,series:e.series,reps:e.reps,carga:cargaSugerida||"",feito:false});
+  salva();renderTreino();renderBiblioteca();
+  toast(e.nome+" entrou no treino "+estado.slot+(cargaSugerida?" já com sua última carga ("+cargaSugerida+" kg).":"."));
+}
+const MODELOS={
+ iniciante:{nome:"Corpo todo, iniciante",itens:["Agachamento goblet","Supino reto com halteres","Puxada alta na polia","Stiff com halteres","Desenvolvimento com halteres","Prancha abdominal"]},
+ casa:{nome:"Em casa, sem equipamento",itens:["Agachamento goblet","Flexão de braços","Ponte de glúteo","Mergulho entre bancos","Prancha abdominal","Polichinelo"]},
+ abc:{A:{nome:"Treino A · Peito, ombro e tríceps",itens:["Supino reto com barra","Supino inclinado com halteres","Desenvolvimento com halteres","Elevação lateral","Tríceps na polia com corda"]},
+      B:{nome:"Treino B · Costas e bíceps",itens:["Puxada alta na polia","Remada curvada com barra","Remada baixa na polia","Face pull na polia","Rosca direta com barra","Rosca martelo"]},
+      C:{nome:"Treino C · Pernas e core",itens:["Agachamento livre","Leg press","Stiff com halteres","Mesa flexora","Elevação de panturrilha em pé","Abdominal supra"]}}
+};
+function itensDoModelo(nomes){
+  return nomes.map(n=>{const e=catalogo().find(x=>norm(x.nome)===norm(n));
+    return e?{id:e.id,series:e.series,reps:e.reps,carga:"",feito:false}:null;}).filter(Boolean);
+}
+function aplicaModelo(chave){
+  if(chave==="abc"){
+    if(["A","B","C"].some(s=>estado.treinos[s].itens.length)&&
+       !confirm("Carregar o modelo A/B/C substitui os três treinos atuais. Continuar?"))return;
+    ["A","B","C"].forEach(s=>{estado.treinos[s]={nome:MODELOS.abc[s].nome,itens:itensDoModelo(MODELOS.abc[s].itens)};});
+    toast("Modelo A/B/C carregado nos três treinos.");
+  }else{
+    const m=MODELOS[chave];
+    if(treinoAtual().itens.length&&!confirm("Carregar o modelo substitui o treino "+estado.slot+" atual. Continuar?"))return;
+    estado.treinos[estado.slot]={nome:m.nome,itens:itensDoModelo(m.itens)};
+    toast(m.nome+" carregado no treino "+estado.slot+".");
+  }
+  salva();renderTreino();renderBiblioteca();
+}
+
+/* ---------- sessão guiada ---------- */
+function iniciaSessao(){
+  const itens=treinoAtual().itens;
+  if(!itens.length){toast("Monte o treino primeiro: adicione exercícios na Biblioteca.");return;}
+  if(estado.sessao&&!confirm("Já existe uma sessão em andamento. Começar outra do zero?"))return;
+  estado.sessao={slot:estado.slot,nome:treinoAtual().nome||("Treino "+estado.slot),inicio:new Date().toISOString(),atual:0,
+    dados:itens.map(i=>{const u=ultimoRegistroDoExercicio(i.id);
+      return{id:i.id,alvoSeries:i.series,alvoReps:i.reps,
+        series:Array.from({length:i.series},(_,k)=>({reps:i.reps,
+          carga:(u&&u.series[k]&&+u.series[k].carga)?u.series[k].carga:(i.carga||""),feita:false}))};})};
+  salva();renderSessao();
+  $("#cardSessao").scrollIntoView({behavior:reduzMovimento?"auto":"smooth",block:"start"});
+  toast("Treino guiado iniciado. Marca a série feita que o descanso começa sozinho.");
+}
+function renderSessao(){
+  const card=$("#cardSessao"),s=estado.sessao;
+  if(!s){card.hidden=true;card.innerHTML="";return;}
+  card.hidden=false;
+  const totalSeries=s.dados.reduce((a,d)=>a+d.series.length,0);
+  const feitas=s.dados.reduce((a,d)=>a+d.series.filter(x=>x.feita).length,0);
+  const d=s.dados[s.atual],e=d?exPorId(d.id):null;
+  if(!e){finalizaSessao();return;}
+  const p=PADROES[e.padrao],sug=sugestaoProgressao({id:e.id,series:d.alvoSeries,reps:d.alvoReps});
+  card.innerHTML=`
+    <div class="sessao-cab"><h2 style="margin:0">${esc(s.nome)}</h2>
+      <span class="tag">${feitas}/${totalSeries} séries</span></div>
+    <div class="prog" aria-hidden="true"><i style="transform:scaleX(${totalSeries?(feitas/totalSeries).toFixed(3):0})"></i></div>
+    <p class="hint">Exercício ${s.atual+1} de ${s.dados.length} · meta ${d.alvoSeries}×${d.alvoReps}</p>
+    <h3 style="font-size:20px">${esc(e.nome)}</h3>
+    <div class="stage" style="max-width:480px">${manequimSVG(e.padrao,true)}<span class="fase">${esc(p.rotulo)}, em loop</span></div>
+    <p class="hint"><b>${esc(e.musculos)}.</b> ${esc(p.passos[0])} ${esc(p.passos[1]||"")}</p>
+    ${sug?`<p class="hint" style="color:var(--amb)">${esc(sug)}</p>`:""}
+    <div id="seriesSessao">${d.series.map((sr,k)=>`
+      <div class="serie${sr.feita?" feita":""}">
+        <span class="num">Série ${k+1}</span>
+        <label>Reps feitas<input type="number" min="0" max="500" inputmode="numeric" value="${sr.reps}" data-serie="${k}" data-campo-serie="reps" aria-label="Repetições da série ${k+1}"></label>
+        <label>Carga (kg)<input type="text" inputmode="decimal" value="${sr.carga}" placeholder="—" data-serie="${k}" data-campo-serie="carga" aria-label="Carga da série ${k+1}"></label>
+        <button class="check" data-check="${k}" aria-pressed="${sr.feita}" aria-label="Marcar série ${k+1} como feita">${sr.feita?"✓":"○"}</button>
+      </div>`).join("")}</div>
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost" id="sessaoAnterior" ${s.atual===0?"disabled":""}>Anterior</button>
+      <button class="btn ghost" data-ver="${e.id}">Ver execução completa</button>
+      <button class="btn amb" id="sessaoProximo">${s.atual>=s.dados.length-1?"Finalizar treino":"Próximo exercício"}</button>
+    </div>
+    <button class="btn ghost danger mini" id="sessaoCancelar" style="margin-top:10px">Cancelar sessão sem registrar</button>`;
+  ativaManequins(card);
+  card.querySelectorAll("[data-campo-serie]").forEach(inp=>inp.addEventListener("input",()=>{
+    const sr=d.series[+inp.dataset.serie];
+    sr[inp.dataset.campoSerie]=inp.dataset.campoSerie==="reps"?clampInt(inp.value,0,500,d.alvoReps):clampCarga(inp.value);
+    salva();
+  }));
+  card.querySelectorAll("[data-check]").forEach(b=>b.addEventListener("click",()=>{
+    const sr=d.series[+b.dataset.check]; sr.feita=!sr.feita; salva(); renderSessao();
+    if(sr.feita){const restam=d.series.some(x=>!x.feita);
+      iniciaTimer(estado.descanso);
+      toast(restam?"Série feita. Descansa "+estado.descanso+"s que eu te aviso.":"Exercício fechado. Descansa e vai pro próximo.");}
+  }));
+  const ant=$("#sessaoAnterior"); if(ant)ant.onclick=()=>{s.atual--;salva();renderSessao();};
+  $("#sessaoProximo").onclick=()=>{
+    if(s.atual>=s.dados.length-1)finalizaSessao();
+    else{s.atual++;salva();renderSessao();card.scrollIntoView({behavior:reduzMovimento?"auto":"smooth",block:"start"});}
+  };
+  $("#sessaoCancelar").onclick=()=>{if(confirm("Cancelar a sessão sem registrar no histórico?")){
+    estado.sessao=null;salva();renderSessao();toast("Sessão cancelada, nada foi registrado.");}};
+}
+function volumeDetalhe(detalhe){
+  return detalhe.reduce((s,d)=>s+d.series.filter(x=>x.feita)
+    .reduce((a,x)=>a+(+x.reps||0)*((+x.carga||0)>0?+x.carga:1),0),0);
+}
+function finalizaSessao(){
+  const s=estado.sessao; if(!s)return;
+  const detalhe=s.dados.map(d=>({id:d.id,nome:(exPorId(d.id)||{}).nome||d.id,series:d.series}));
+  const feitos=detalhe.filter(d=>d.series.some(x=>x.feita)).length;
+  if(!feitos){toast("Nenhuma série marcada. Marca pelo menos uma ou cancela a sessão.");return;}
+  estado.historico.unshift({data:new Date().toISOString(),nome:s.nome,slot:s.slot,
+    feitos,total:detalhe.length,volume:Math.round(volumeDetalhe(detalhe)),detalhe});
+  estado.historico=estado.historico.slice(0,200);
+  /* devolve cargas usadas para o plano do treino */
+  detalhe.forEach(d=>{const item=estado.treinos[s.slot].itens.find(i=>i.id===d.id);
+    const cargas=d.series.filter(x=>x.feita&&+x.carga>0).map(x=>+x.carga);
+    if(item&&cargas.length)item.carga=Math.max(...cargas);});
+  estado.sessao=null; salva(); renderSessao(); renderTreino(); renderProgresso();
+  toast("Treino registrado no histórico. Boa, Alexandre.");
+}
+function registraRapido(){
+  const itens=treinoAtual().itens;
+  if(!itens.length){toast("Treino vazio: nada para registrar.");return;}
+  const feitos=itens.filter(i=>i.feito).length;
+  if(!feitos){toast("Marque pelo menos um exercício como feito, ou use o treino guiado.");return;}
+  const detalhe=itens.map(i=>({id:i.id,nome:(exPorId(i.id)||{}).nome||i.id,
+    series:Array.from({length:i.series},()=>({reps:i.reps,carga:i.carga,feita:i.feito}))}));
+  estado.historico.unshift({data:new Date().toISOString(),nome:treinoAtual().nome||("Treino "+estado.slot),
+    slot:estado.slot,feitos,total:itens.length,volume:Math.round(volumeDetalhe(detalhe)),detalhe});
+  estado.historico=estado.historico.slice(0,200);
+  itens.forEach(i=>i.feito=false);
+  salva();renderTreino();renderProgresso();
+  toast("Treino registrado no histórico.");
+}
+
+/* ---------- progresso ---------- */
+function renderProgresso(){
+  const ult=estado.historico.slice(0,10).reverse();
+  $("#grafico").innerHTML=ult.length?`<div class="chart">${ult.map(h=>{
+    const max=Math.max(...ult.map(x=>x.volume),1);
+    return `<div class="col"><small>${h.volume}</small><div class="barra" style="height:${Math.max(4,Math.round(h.volume/max*92))}px" title="${esc(h.nome)}"></div><small>${new Date(h.data).toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}</small></div>`;}).join("")}</div>`
+    :'<p class="hint">Sem treinos registrados ainda. O gráfico nasce no primeiro registro.</p>';
+  $("#historico").innerHTML=estado.historico.length?`<ul class="hist">${estado.historico.slice(0,30).map(h=>
+    `<li><b>${esc(h.nome||"Treino")}</b> · ${fmtData(h.data)} · ${h.feitos}/${h.total} exercícios · volume ${h.volume}
+     <br><span class="meta">${(h.detalhe||[]).filter(d=>d.series.some(s=>s.feita)).map(d=>esc(d.nome)).join(" · ")}</span></li>`).join("")}</ul>`
+    :'<p class="hint">Histórico vazio por enquanto.</p>';
+  const recordes={};
+  estado.historico.forEach(h=>(h.detalhe||[]).forEach(d=>d.series.filter(s=>s.feita&&+s.carga>0)
+    .forEach(s=>{if(!recordes[d.nome]||+s.carga>recordes[d.nome])recordes[d.nome]=+s.carga;})));
+  const listaRec=Object.entries(recordes).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  $("#recordes").innerHTML=listaRec.length?listaRec.map(([n,c])=>`<div class="pr"><span>${esc(n)}</span><b>${c} kg</b></div>`).join("")
+    :'<p class="hint">Registre treinos com carga na sessão guiada e os recordes aparecem aqui.</p>';
+  const pesos=estado.pesos.slice(0,8);
+  $("#pesos").innerHTML=pesos.length?pesos.map(p=>`<div class="pr"><span>${fmtData(p.data)}</span><b>${String(p.kg).replace(".",",")} kg</b></div>`).join("")
+    :'<p class="hint">Nenhum peso registrado.</p>';
+}
+
+/* ---------- timer ---------- */
+let timer={total:60,restante:60,fimEm:0,rodando:false,raf:0,audio:null};
+function fmtTempo(s){s=Math.max(0,Math.ceil(s));return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");}
+function pintaTimer(){
+  $("#timer").textContent=fmtTempo(timer.restante);
+  $("#timerBar").style.width=(timer.total?Math.max(0,Math.min(100,(1-timer.restante/timer.total)*100)):0)+"%";
+  $("#btnTimer").textContent=timer.rodando?"Pausar":(timer.restante<timer.total&&timer.restante>0?"Continuar":"Iniciar");
+  $$(".presets button").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.sec===timer.total)));
+}
+function apita(){
+  try{
+    timer.audio=timer.audio||new (window.AudioContext||window.webkitAudioContext)();
+    const ctx=timer.audio; if(ctx.state==="suspended")ctx.resume();
+    [0,.22,.44].forEach(atraso=>{const o=ctx.createOscillator(),g=ctx.createGain();
+      o.frequency.value=880;o.connect(g);g.connect(ctx.destination);
+      g.gain.setValueAtTime(.18,ctx.currentTime+atraso);
+      g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+atraso+.18);
+      o.start(ctx.currentTime+atraso);o.stop(ctx.currentTime+atraso+.2);});
+  }catch(e){/* sem áudio: o flash e a vibração avisam */}
+  if(navigator.vibrate)navigator.vibrate([180,90,180]);
+  const el=$("#timer"); el.classList.add("fim");
+  document.body.animate([{backgroundColor:"#2a2f16"},{backgroundColor:"#131110"}],{duration:700,iterations:2});
+  setTimeout(()=>el.classList.remove("fim"),1600);
+  toast("Descanso acabou. Próxima série.");
+}
+function tickTimer(){
+  if(!timer.rodando)return;
+  timer.restante=(timer.fimEm-Date.now())/1000;
+  if(timer.restante<=0){timer.restante=0;timer.rodando=false;pintaTimer();apita();return;}
+  pintaTimer(); timer.raf=requestAnimationFrame(tickTimer);
+}
+function iniciaTimer(segundos){
+  timer.total=clampInt(segundos,5,900,60); timer.restante=timer.total;
+  timer.fimEm=Date.now()+timer.total*1000; timer.rodando=true;
+  estado.descanso=timer.total; salva();
+  try{timer.audio=timer.audio||new (window.AudioContext||window.webkitAudioContext)();
+    if(timer.audio.state==="suspended")timer.audio.resume();}catch(e){}
+  cancelAnimationFrame(timer.raf); pintaTimer(); tickTimer();
+}
+
+/* ---------- backup ---------- */
+function exportaBackup(){
+  const dados={app:"treino-livre",versao:2,exportadoEm:new Date().toISOString(),
+    treinos:estado.treinos,historico:estado.historico,favoritos:estado.favoritos,
+    personalizados:estado.personalizados,pesos:estado.pesos,descanso:estado.descanso};
+  const blob=new Blob([JSON.stringify(dados,null,2)],{type:"application/json"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="treino-livre-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Backup exportado: treinos, histórico, favoritos e exercícios seus.");
+}
+function importaBackup(arquivo){
+  arquivo.text().then(texto=>{
+    let d; try{d=JSON.parse(texto);}catch(e){toast("Arquivo inválido: não é um JSON de backup.");return;}
+    if(!d||typeof d!=="object"||(!d.treinos&&!d.itens)){toast("Esse JSON não parece backup do Treino Livre.");return;}
+    if(!confirm("Importar substitui treinos e histórico atuais pelos do arquivo. Continuar?"))return;
+    if(Array.isArray(d.personalizados))estado.personalizados=d.personalizados.filter(x=>x&&x.nome&&PADROES[x.padrao]);
+    const base=catalogo();
+    if(d.treinos)["A","B","C"].forEach(s=>{if(d.treinos[s])
+      estado.treinos[s]={nome:String(d.treinos[s].nome||"").slice(0,80),itens:saneiaItens(d.treinos[s].itens,base)};});
+    else if(d.itens)estado.treinos[estado.slot]={nome:String(d.nome||"").slice(0,80),itens:saneiaItens(d.itens,base)};
+    if(Array.isArray(d.historico))estado.historico=d.historico.slice(0,200);
+    if(Array.isArray(d.favoritos))estado.favoritos=d.favoritos;
+    if(Array.isArray(d.pesos))estado.pesos=d.pesos;
+    if(d.descanso)estado.descanso=clampInt(d.descanso,5,900,60);
+    estado.sessao=null;
+    salva();montaFiltros();renderTreino();renderBiblioteca();renderProgresso();renderSessao();
+    toast("Backup importado. Treinos e histórico restaurados.");
+  }).catch(()=>toast("Não consegui ler o arquivo."));
+}
+
+/* ---------- eventos ---------- */
+function trocaView(id){
+  $$(".view").forEach(v=>v.classList.toggle("on",v.id===id));
+  $$("nav.tabs button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===id)));
+  window.scrollTo({top:0,behavior:reduzMovimento?"auto":"smooth"});
+  ativaManequins(document);
+}
+document.addEventListener("click",ev=>{
+  const ver=ev.target.closest("[data-ver]"); if(ver){abreDetalhe(ver.dataset.ver);return;}
+  const add=ev.target.closest("[data-add]"); if(add){adicionaAoTreino(add.dataset.add);return;}
+  const fav=ev.target.closest("[data-fav]");
+  if(fav){const id=fav.dataset.fav;
+    estado.favoritos=estado.favoritos.includes(id)?estado.favoritos.filter(x=>x!==id):[...estado.favoritos,id];
+    salva();renderBiblioteca();return;}
+  const trocar=ev.target.closest("[data-trocar]");
+  if(trocar){const e=exPorId(trocar.dataset.trocar);$("#dlgEx").close();trocaView("viewBiblioteca");
+    $("#fGrupo").value=e.grupo;$("#busca").value="";renderBiblioteca();
+    toast("Parecidos de "+e.grupo+": máquina ocupada, troca sem perder o treino.");return;}
+  const modelo=ev.target.closest("[data-modelo]"); if(modelo){aplicaModelo(modelo.dataset.modelo);return;}
+  const slot=ev.target.closest("#slots .chip");
+  if(slot){estado.slot=slot.dataset.slot;salva();renderTreino();renderBiblioteca();return;}
+  const grupo=ev.target.closest("#mapa button");
+  if(grupo){$("#fGrupo").value=grupo.dataset.grupo;renderBiblioteca();return;}
+  const acao=ev.target.closest("[data-acao]");
+  if(acao){const idx=+acao.dataset.idx,itens=treinoAtual().itens,item=itens[idx];if(!item)return;
+    if(acao.dataset.acao==="feito")item.feito=!item.feito;
+    if(acao.dataset.acao==="remover")itens.splice(idx,1);
+    if(acao.dataset.acao==="subir"&&idx>0)[itens[idx-1],itens[idx]]=[itens[idx],itens[idx-1]];
+    if(acao.dataset.acao==="descer"&&idx<itens.length-1)[itens[idx+1],itens[idx]]=[itens[idx],itens[idx+1]];
+    salva();renderTreino();renderBiblioteca();return;}
+  const preset=ev.target.closest(".presets button");
+  if(preset){timer.total=+preset.dataset.sec;timer.restante=timer.total;timer.rodando=false;
+    estado.descanso=timer.total;salva();pintaTimer();return;}
+  const tab=ev.target.closest("nav.tabs button"); if(tab)trocaView(tab.dataset.view);
+});
+document.addEventListener("input",ev=>{
+  const campo=ev.target.closest("[data-campo]");
+  if(campo){const item=treinoAtual().itens[+campo.dataset.idx];if(!item)return;
+    if(campo.dataset.campo==="series")item.series=clampInt(campo.value,1,20,item.series);
+    if(campo.dataset.campo==="reps")item.reps=clampInt(campo.value,1,500,item.reps);
+    if(campo.dataset.campo==="carga")item.carga=clampCarga(campo.value);
+    salva();$("#stVol").textContent=volumePlanejado();return;}
+  if(ev.target.id==="nomeTreino"){treinoAtual().nome=ev.target.value.slice(0,80);salva();}
+  if(ev.target.id==="busca")renderBiblioteca();
+});
+document.addEventListener("change",ev=>{
+  if(["fGrupo","fEquip","fNivel"].includes(ev.target.id))renderBiblioteca();
+  if(ev.target.id==="arquivoImportar"&&ev.target.files[0]){importaBackup(ev.target.files[0]);ev.target.value="";}
+});
+$("#btnIniciar").onclick=iniciaSessao;
+$("#btnRegistrar").onclick=registraRapido;
+$("#btnExportar").onclick=exportaBackup;
+$("#btnImportar").onclick=()=>$("#arquivoImportar").click();
+$("#btnImprimir").onclick=()=>window.print();
+$("#btnLimpar").onclick=()=>{
+  if(!treinoAtual().itens.length){toast("O treino "+estado.slot+" já está vazio.");return;}
+  if(confirm("Limpar o treino "+estado.slot+"? Os outros treinos e o histórico ficam.")){
+    treinoAtual().itens=[];salva();renderTreino();renderBiblioteca();toast("Treino "+estado.slot+" limpo.");}};
+$("#btnLimparHistorico").onclick=()=>{
+  if(!estado.historico.length){toast("Histórico já está vazio.");return;}
+  if(confirm("Apagar todo o histórico de treinos?")){estado.historico=[];salva();renderProgresso();renderTreino();toast("Histórico apagado.");}};
+$("#btnTimer").onclick=()=>{
+  if(timer.rodando){timer.rodando=false;timer.restante=Math.max(0,(timer.fimEm-Date.now())/1000);cancelAnimationFrame(timer.raf);pintaTimer();}
+  else if(timer.restante>0&&timer.restante<timer.total){timer.fimEm=Date.now()+timer.restante*1000;timer.rodando=true;tickTimer();pintaTimer();}
+  else iniciaTimer(timer.total);};
+$("#btnReset").onclick=()=>{timer.rodando=false;timer.restante=timer.total;cancelAnimationFrame(timer.raf);pintaTimer();};
+$("#btnCustom").onclick=()=>{
+  const v=Number($("#secCustom").value);
+  if(!Number.isFinite(v)||v<5||v>900){toast("Descanso personalizado: entre 5 e 900 segundos.");return;}
+  timer.total=Math.round(v);timer.restante=timer.total;timer.rodando=false;estado.descanso=timer.total;salva();pintaTimer();};
+$("#secCustom").addEventListener("keydown",ev=>{if(ev.key==="Enter")$("#btnCustom").click();});
+$("#btnPeso").onclick=()=>{
+  const v=Number(String($("#pesoInput").value).replace(",","."));
+  if(!Number.isFinite(v)||v<30||v>300){toast("Peso entre 30 e 300 kg, ex.: 78,5.");return;}
+  estado.pesos.unshift({data:new Date().toISOString(),kg:Math.round(v*10)/10});
+  estado.pesos=estado.pesos.slice(0,200);$("#pesoInput").value="";
+  salva();renderProgresso();toast("Peso registrado.");};
+$("#btnNovoEx").onclick=()=>{
+  const nome=$("#novoNome").value.trim();
+  if(nome.length<3){toast("Dê um nome com pelo menos 3 letras ao exercício.");return;}
+  if(catalogo().some(e=>norm(e.nome)===norm(nome))){toast("Já existe um exercício com esse nome na biblioteca.");return;}
+  const novo={id:"meu"+Date.now(),nome,grupo:$("#novoGrupo").value,equip:$("#novoEquip").value,
+    nivel:"Iniciante",series:3,reps:12,padrao:$("#novoPadrao").value,
+    musculos:$("#novoGrupo").value,dica:"Exercício criado por você, com o manequim do padrão escolhido."};
+  estado.personalizados.push(novo);$("#novoNome").value="";
+  salva();montaFiltros();renderBiblioteca();renderTreino();
+  toast(nome+" entrou na biblioteca, com manequim animado.");};
+$("#dlgEx").addEventListener("click",ev=>{if(ev.target.id==="dlgEx")ev.target.close();});
+
+/* ---------- início ---------- */
+carrega();
+timer.total=estado.descanso;timer.restante=estado.descanso;
+montaFiltros();renderTreino();renderBiblioteca();renderProgresso();renderSessao();pintaTimer();
+if(estado.sessao)toast("Sessão em andamento restaurada de onde você parou.");
+
+/* ===== v4: home, stats, heatmap, balance, peso, streak =====
+   Ponto de integração do manequim (frente paralela): o motor atual é
+   manequimSVG(padrao, grande) + ativaManequins(raiz). Pra trocar o boneco,
+   basta substituir essas duas funções mantendo a assinatura e o atributo
+   data-padrao no <svg>; home/sessão/detalhe/biblioteca usam só essa porta. */
+window.TreinoLivreManequim={render:(p,g)=>manequimSVG(p,g),ativar:r=>ativaManequins(r)};
+const diaChave=d=>{const x=new Date(d);return x.getFullYear()+"-"+String(x.getMonth()+1).padStart(2,"0")+"-"+String(x.getDate()).padStart(2,"0");};
+function volumePorDia(){const m={};estado.historico.forEach(h=>{const k=diaChave(h.data);m[k]=(m[k]||0)+(h.volume||1);});return m;}
+function streakDias(){const dias=new Set(estado.historico.map(h=>diaChave(h.data)));let n=0;const d=new Date();
+  if(!dias.has(diaChave(d)))d.setDate(d.getDate()-1);
+  while(dias.has(diaChave(d))){n++;d.setDate(d.getDate()-1);}return n;}
+function sparkPeso(alt){const ps=[...estado.pesos].reverse().slice(-24);
+  if(ps.length<2)return '<p class="hint">Registre o peso em Progresso duas vezes e a curva aparece aqui.</p>';
+  const vs=ps.map(p=>+p.kg),min=Math.min(...vs),max=Math.max(...vs),rg=(max-min)||1,W=320,H=alt||84;
+  const pts=vs.map((v,i)=>[(i/(vs.length-1))*(W-16)+8,H-10-((v-min)/rg)*(H-24)]);
+  const linha=pts.map(p=>p.map(n=>n.toFixed(1)).join(",")).join(" ");
+  const area="8,"+(H-4)+" "+linha+" "+(W-8)+","+(H-4);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" role="img" aria-label="Curva do peso corporal">
+    <polygon points="${area}" fill="rgba(46,224,111,.13)"/>
+    <polyline points="${linha}" fill="none" stroke="#2ee06f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${pts[pts.length-1][0]}" cy="${pts[pts.length-1][1]}" r="4" fill="#2ee06f"/></svg>`;}
+function balanceMuscular(){const cont={};const corte=Date.now()-28*864e5;let fonte="séries feitas nos últimos 28 dias";
+  estado.historico.filter(h=>new Date(h.data).getTime()>=corte)
+    .forEach(h=>(h.detalhe||[]).forEach(d=>{const e=exPorId(d.id);if(!e)return;
+      cont[e.grupo]=(cont[e.grupo]||0)+d.series.filter(s=>s.feita).length;}));
+  if(!Object.keys(cont).length){fonte="séries planejadas nos treinos A/B/C";
+    ["A","B","C"].forEach(s=>estado.treinos[s].itens.forEach(i=>{const e=exPorId(i.id);
+      if(e)cont[e.grupo]=(cont[e.grupo]||0)+i.series;}));}
+  const lista=Object.entries(cont).sort((a,b)=>b[1]-a[1]);
+  if(!lista.length)return {html:'<p class="hint">Monte um treino ou registre uma sessão e o equilíbrio entre grupos aparece aqui.</p>',fonte};
+  const max=lista[0][1];
+  return {fonte,html:`<div class="bal-flex">${bonecoBalance(cont,max)}<div class="bal-barras">${lista.map(([g,n])=>{const pct=Math.round(n/max*100);
+    return `<div class="bal-linha${pct<45?" fraco":""}"><span class="nome">${esc(g)}</span>
+    <span class="bal-trilho"><i style="transform:scaleX(${(pct/100).toFixed(2)})"></i></span>
+    <span class="pct">${n} sér.</span></div>`;}).join("")}</div></div>`};}
+
+function bonecoBalance(cont,max){const cor=g=>{const p=max?(cont[g]||0)/max:0;
+  return p>=.75?"#2ee06f":p>=.45?"#1d7a43":p>0?"#ffb224":"#2a302c";};
+  const fig=(costas)=>`<svg viewBox="0 0 64 132" role="img" aria-label="Mapa muscular ${costas?"costas":"frente"}">
+  <circle cx="32" cy="11" r="8.5" fill="#39413b"/>
+  <path d="M14 26q-6 3-7 12l-2 26q0 5 5 5t6-5l3-24z" fill="${cor("Braços")}"/>
+  <path d="M50 26q6 3 7 12l2 26q0 5-5 5t-6-5l-3-24z" fill="${cor("Braços")}"/>
+  <ellipse cx="17" cy="28" rx="7.5" ry="8" fill="${cor("Ombros")}"/><ellipse cx="47" cy="28" rx="7.5" ry="8" fill="${cor("Ombros")}"/>
+  <path d="M19 23q13-5 26 0l-3 24q-10 4-20 0z" fill="${cor(costas?"Costas":"Peito")}"/>
+  <path d="M22 48h20l-2 17q-8 3-16 0z" fill="${cor(costas?"Costas":"Core")}"/>
+  <path d="M23 66h8l-2 58q-4 2-7 0z" fill="${cor("Pernas")}"/><path d="M33 66h8l1 58q-3 2-7 0z" fill="${cor("Pernas")}"/></svg>`;
+  return `<figure class="boneco" style="margin:0"><div style="display:flex;gap:5px"><div>${fig(false)}</div><div>${fig(true)}</div></div>
+  <figcaption>frente · costas</figcaption></figure>`;}
+function heatmapHTML(){const vol=volumePorDia();const hoje=new Date();hoje.setHours(0,0,0,0);
+  const inicio=new Date(hoje);inicio.setDate(inicio.getDate()-363);
+  inicio.setDate(inicio.getDate()-((inicio.getDay()+6)%7));
+  let celulas="",total=0;
+  for(let d=new Date(inicio);d<=hoje;d.setDate(d.getDate()+1)){const v=vol[diaChave(d)]||0;if(v)total++;
+    const nivel=v===0?"":v<80?" n1":v<140?" n2":v<220?" n3":" n4";
+    celulas+=`<i class="${nivel.trim()}" title="${d.toLocaleDateString("pt-BR")}${v?" · volume "+v:""}"></i>`;}
+  return {celulas,total};}
+function renderV4(){
+  const agora=new Date();
+  $("#topData").textContent=agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});
+  const st=streakDias();
+  $("#topStreak").innerHTML=`<i></i>${st} ${st===1?"dia":"dias"} <small>de sequência</small>`;
+  /* semana */
+  const vol=volumePorDia();const seg=new Date(agora);seg.setHours(0,0,0,0);
+  seg.setDate(seg.getDate()-((seg.getDay()+6)%7));
+  const nomes=["seg","ter","qua","qui","sex","sáb","dom"];
+  $("#semana").innerHTML=nomes.map((n,i)=>{const d=new Date(seg);d.setDate(d.getDate()+i);
+    return `<div class="dia${vol[diaChave(d)]?" feito":""}${diaChave(d)===diaChave(agora)?" hoje":""}">
+    <small>${n}</small><b>${d.getDate()}</b><div class="ponto"></div></div>`;}).join("");
+  const semanaN=estado.historico.filter(h=>new Date(h.data).getTime()>=Date.now()-7*864e5).length;
+  const mesN=estado.historico.filter(h=>new Date(h.data).getTime()>=Date.now()-30*864e5).length;
+  $("#resumoSemana").innerHTML=`<span><b>${semanaN}</b> treinos em 7 dias</span>
+    <span><b>${mesN}</b> em 30 dias</span><span><b>${estado.historico.length}</b> no total</span>`;
+  /* treino de hoje */
+  const itens=treinoAtual().itens;
+  $("#hojeNome").textContent=treinoAtual().nome||("Treino "+estado.slot);
+  $("#hojeMeta").textContent=itens.length?`${itens.length} exercícios · ${volumePlanejado()} reps planejadas`:"nenhum exercício ainda";
+  $("#hojeLista").innerHTML=itens.length?itens.slice(0,7).map(i=>{const e=exPorId(i.id);if(!e)return"";
+    return `<div class="hoje-item"><button class="mini-stage" data-ver="${e.id}" aria-label="Ver execução de ${esc(e.nome)}">${manequimSVG(e.padrao)}</button>
+    <div style="min-width:0"><h4>${esc(e.nome)}</h4><div class="meta">${esc(e.grupo)} · ${esc(e.equip)}</div></div>
+    <div class="alvo">${i.series}×${i.reps}<small>${i.carga?String(i.carga).replace(".",",")+" kg":"sem carga"}</small></div></div>`;}).join("")
+    +(itens.length>7?`<p class="hint">+ ${itens.length-7} exercícios no treino ${estado.slot}.</p>`:"")
+    :'<p class="hint" style="padding:10px 0">Treino vazio. Carregue o modelo A/B/C na aba Treino ou monte o seu na Biblioteca.</p>';
+  const sug=itens.map(i=>sugestaoProgressao(i)).find(Boolean);
+  $("#hojeProgressao").innerHTML=sug?`<b>Progressão de hoje:</b> ${esc(sug)}`
+    :`<b>Progressão linear:</b> feche todas as séries com a carga atual e na próxima sessão o app sugere +2,5 kg ou +1 rep. Sem achismo: a sugestão nasce do seu último registro.`;
+  $("#btnHojeIniciar").textContent=estado.sessao?"Continuar sessão em andamento":(itens.length?"Iniciar treino "+estado.slot:"Montar meu treino");
+  /* peso */
+  const p0=estado.pesos[0],p1=estado.pesos[1];
+  $("#pesoAtual").innerHTML=p0?`${String(p0.kg).replace(".",",")}<small> kg</small>`:'—<small> kg</small>';
+  $("#pesoDelta").innerHTML=p0&&p1?(()=>{const d=Math.round((p0.kg-p1.kg)*10)/10;
+    return `<span class="delta ${d<=0?"bom":"ruim"}">${d>0?"+":""}${String(d).replace(".",",")} kg</span> <span class="hint" style="margin:0">desde ${fmtData(p1.data)}</span>`;})()
+    :'<span class="hint" style="margin:0">registre em Progresso</span>';
+  $("#pesoSpark").innerHTML=sparkPeso(84);
+  $("#pesoSparkStats").innerHTML=sparkPeso(120);
+  /* balance + heatmap */
+  const bal=balanceMuscular();
+  $("#balanceHome").innerHTML=bal.html;$("#balanceFonte").textContent=bal.fonte;
+  $("#balanceStats").innerHTML=bal.html;$("#balanceFonteStats").textContent=bal.fonte;
+  const hm=heatmapHTML();
+  $("#heatmap").innerHTML=hm.celulas;
+  document.querySelectorAll(".heatmap-wrap").forEach(w=>w.scrollLeft=w.scrollWidth);
+  $("#heatmapTotal").textContent=hm.total+(hm.total===1?" dia treinado":" dias treinados")+" no último ano";
+  ativaManequins($("#viewHome"));
+}
+$("#btnHojeIniciar").addEventListener("click",()=>{
+  if(estado.sessao||treinoAtual().itens.length){trocaView("viewTreino");if(!estado.sessao)iniciaSessao();}
+  else trocaView("viewBiblioteca");});
+$("#btnCentro").addEventListener("click",ev=>{ev.stopPropagation();
+  if(estado.sessao){trocaView("viewTreino");return;}
+  if(treinoAtual().itens.length){trocaView("viewTreino");iniciaSessao();}
+  else{trocaView("viewBiblioteca");toast("Monte o treino primeiro: toque em + Adicionar num exercício.");}});
+document.querySelectorAll("nav.tabs button[data-view]").forEach(b=>b.addEventListener("click",()=>setTimeout(()=>document.querySelectorAll(".heatmap-wrap").forEach(w=>w.scrollLeft=w.scrollWidth),60)));
+document.querySelectorAll("[data-ir]").forEach(b=>b.addEventListener("click",()=>trocaView(b.dataset.ir)));
+/* mantém home/stats vivos sem tocar nas funções da v3 */
+let assinaturaV4="";
+setInterval(()=>{const a=JSON.stringify([estado.historico.length,estado.pesos.length,estado.slot,
+  treinoAtual().itens.length,treinoAtual().nome,!!estado.sessao,
+  estado.historico[0]?.data,estado.pesos[0]?.kg]);
+  if(a!==assinaturaV4){assinaturaV4=a;renderV4();}},700);
+renderV4();
+
+</script>
+</body>
+</html>
